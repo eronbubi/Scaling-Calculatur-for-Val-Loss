@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scaling-Rechner by Convergent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: zwei Karten (Eingabe + Ergebnis je Modell), darunter das Urteil */
+:root{
+  --bg:#f3f5f8; --card:#ffffff; --ink:#12161f; --mute:#5b6577; --line:#dde2ea;
+  --a:#2f5bff; --b:#e8590c; --good:#15803d; --warn:#b45309; --bad:#b91c1c;
+  --font:'Manrope',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1118; --card:#171b25; --ink:#eef1f7; --mute:#9aa4b8; --line:#2a3040;
+  --a:#7b9bff; --b:#ff8a4c; --good:#4ade80; --warn:#fbbf24; --bad:#f87171; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e1118; --card:#171b25; --ink:#eef1f7; --mute:#9aa4b8; --line:#2a3040;
+  --a:#7b9bff; --b:#ff8a4c; --good:#4ade80; --warn:#fbbf24; --bad:#f87171; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font)}
+h1,h2{text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.verdict{border-radius:14px;padding:16px;background:var(--card);border:1px solid var(--line)}
+.verdict .big{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.verdict .sub{color:var(--mute);font-size:14px}
+</style>
+<div class="wrap">
+<h1>Scaling-Rechner <span style="color:var(--mute);font-weight:600;font-size:.6em">by Convergent</span></h1>
+
+<section class="verdict" aria-live="polite">
+  <div class="big" id="vBig"></div>
+  <div class="sub" id="vSub"></div>
+</section>
+
+<style>
+.models{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:640px){.models{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h2{margin:0;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.field{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.field:focus-within{outline:2px solid var(--a);outline-offset:1px}
+.field input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 20px var(--mono);padding:10px 0}
+.field input:focus{outline:none}
+.field select{border:0;background:transparent;color:var(--mute);font:600 14px var(--mono);padding:8px 0;cursor:pointer}
+.field select:focus-visible{outline:2px solid var(--a);border-radius:4px}
+.res{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.loss{font:600 28px var(--mono);font-variant-numeric:tabular-nums}
+.loss small{font:600 12px var(--font);color:var(--mute);display:block}
+.pill{align-self:flex-start;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;border:1.5px solid currentColor}
+.pill.good{color:var(--good)}.pill.warn{color:var(--warn)}.pill.bad{color:var(--bad)}
+.ratio{font-size:13px;color:var(--mute)}
+.win{outline:2px solid var(--good);outline-offset:-1px}
+</style>
+<section class="models">
+  <div class="card" id="cardA">
+    <h2><span class="dot" style="background:var(--a)"></span>Modell A</h2>
+    <label for="nA">Parameter
+      <div class="field"><input id="nA" type="number" inputmode="decimal" min="0" step="any" value="800"><select id="uNA" aria-label="Unit parameters A"><option value="1e3">K</option><option value="1e6" selected>M</option><option value="1e9">B</option><option value="1e12">T</option></select></div>
+    </label>
+    <label for="dA">Tokens
+      <div class="field"><input id="dA" type="number" inputmode="decimal" min="0" step="any" value="3.4"><select id="uDA" aria-label="Unit tokens A"><option value="1e6">M</option><option value="1e9" selected>B</option><option value="1e12">T</option></select></div>
+    </label>
+    <div class="res">
+      <div class="loss"><small>Validierungsloss</small><span id="lA"></span></div>
+      <span class="pill" id="sA"></span>
+      <div class="ratio" id="rA"></div>
+    </div>
+  </div>
+  <div class="card" id="cardB">
+    <h2><span class="dot" style="background:var(--b)"></span>Modell B</h2>
+    <label for="nB">Parameter
+      <div class="field"><input id="nB" type="number" inputmode="decimal" min="0" step="any" value="400"><select id="uNB" aria-label="Unit parameters B"><option value="1e3">K</option><option value="1e6" selected>M</option><option value="1e9">B</option><option value="1e12">T</option></select></div>
+    </label>
+    <label for="dB">Tokens
+      <div class="field"><input id="dB" type="number" inputmode="decimal" min="0" step="any" value="6.8"><select id="uDB" aria-label="Unit tokens B"><option value="1e6">M</option><option value="1e9" selected>B</option><option value="1e12">T</option></select></div>
+    </label>
+    <div class="res">
+      <div class="loss"><small>Validierungsloss</small><span id="lB"></span></div>
+      <span class="pill" id="sB"></span>
+      <div class="ratio" id="rB"></div>
+    </div>
+  </div>
+</section>
+
+<style>.note{color:var(--mute);font-size:13px;margin:0;max-width:62ch}</style>
+<p class="note">Schätzung nach dem Chinchilla-Fit (L = 1.69 + 406.4/N^0.34 + 410.7/D^0.28). Gilt für Web-Text bei etwa einer Epoche. "Perfekt trainiert" heißt: etwa 20 Tokens pro Parameter (±30 %). Darunter ist das Modell untertrainiert, darüber übertrainiert.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const K={E:1.69,A:406.4,B:410.7,a:0.34,b:0.28};
+const loss=(N,D)=>K.E+K.A/Math.pow(N,K.a)+K.B/Math.pow(D,K.b);
+const OPT=20; // Chinchilla rule of thumb: ~20 tokens per parameter
+function status(N,D){
+  const r=D/N, q=r/OPT;
+  let t,c;
+  if(q<0.7){t='Untertrainiert';c='warn'}
+  else if(q>1.3){t='Übertrainiert';c='bad'}
+  else{t='Perfekt trainiert';c='good'}
+  return {t,c,r,o:OPT};
+}
+function show(s,N,D,L){
+  const st=status(N,D);
+  $('l'+s).textContent=L.toFixed(3);
+  const p=$('s'+s);p.textContent=st.t;p.className='pill '+st.c;
+  $('r'+s).textContent=`${st.r.toFixed(1)} Tokens/Param, Optimum ≈ ${st.o.toFixed(0)}`;
+}
+function run(){
+  const NA=+$('nA').value*+$('uNA').value,DA=+$('dA').value*+$('uDA').value,NB=+$('nB').value*+$('uNB').value,DB=+$('dB').value*+$('uDB').value;
+  if(!(NA>0&&DA>0&&NB>0&&DB>0)){$('vBig').textContent='Bitte positive Werte eintragen';$('vSub').textContent='';return}
+  const LA=loss(NA,DA),LB=loss(NB,DB);
+  show('A',NA,DA,LA);show('B',NB,DB,LB);
+  const d=Math.abs(LA-LB);
+  $('cardA').classList.toggle('win',LA<LB-1e-9);
+  $('cardB').classList.toggle('win',LB<LA-1e-9);
+  $('vBig').textContent=d<0.0005?'Gleichstand':(LA<LB?'Modell A ist besser':'Modell B ist besser');
+  $('vSub').textContent=`Loss-Differenz ${d.toFixed(3)}`;
+}
+document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',run));
+run();
+</script>
+</body>
+</html>
