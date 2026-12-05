@@ -96,21 +96,29 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute
 </section>
 
 <style>.note{color:var(--mute);font-size:13px;margin:0;max-width:62ch}</style>
-<p class="note">Schätzung nach dem Chinchilla-Fit (L = 1.69 + 406.4/N^0.34 + 410.7/D^0.28). Gilt für Web-Text bei etwa einer Epoche. "Perfekt trainiert" heißt: etwa 20 Tokens pro Parameter (±30 %). Darunter ist das Modell untertrainiert, darüber übertrainiert.</p>
+<p class="note">Schätzung nach dem Chinchilla-Fit (L = 1.82 + 482/N^0.348 + 2085/D^0.366, korrigierte Konstanten nach Besiroglu et al.). Gilt für Web-Text bei etwa einer Epoche. Das Optimum an Tokens pro Parameter wird für das Compute-Budget des jeweiligen Modells berechnet und ändert sich mit der Größe. "Perfekt trainiert" heißt: innerhalb von ±30 % davon.</p>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-const K={E:1.69,A:406.4,B:410.7,a:0.34,b:0.28};
+const K={E:1.8172,A:482.01,B:2085.43,a:0.3478,b:0.3658}; // Chinchilla fit, corrected (Besiroglu et al. 2024)
 const loss=(N,D)=>K.E+K.A/Math.pow(N,K.a)+K.B/Math.pow(D,K.b);
-const OPT=20; // Chinchilla rule of thumb: ~20 tokens per parameter
+// Compute-optimal tokens/param for the model's own compute budget (changes with model size)
+function optRatio(C){
+  let best={L:Infinity,N:1};
+  for(let e=Math.log(1e5);e<=Math.log(1e13);e+=0.004){
+    const N=Math.exp(e),L=loss(N,C/(6*N));
+    if(L<best.L)best={L,N};
+  }
+  return C/(6*best.N)/best.N;
+}
 function status(N,D){
-  const r=D/N, q=r/OPT;
+  const r=D/N, o=optRatio(6*N*D), q=r/o;
   let t,c;
   if(q<0.7){t='Untertrainiert';c='warn'}
   else if(q>1.3){t='Übertrainiert';c='bad'}
   else{t='Perfekt trainiert';c='good'}
-  return {t,c,r,o:OPT};
+  return {t,c,r,o};
 }
 function show(s,N,D,L){
   const st=status(N,D);

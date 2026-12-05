@@ -28,7 +28,7 @@
 
 ## 🧠 How it works
 
-The loss comes from the parametric fit of the Chinchilla paper (Hoffmann et al., 2022):
+The loss comes from the parametric Chinchilla scaling law (Hoffmann et al., 2022), using the corrected constants from the replication by Besiroglu et al. (2024):
 
 ```
 L(N, D) = E + A / N^α + B / D^β
@@ -38,23 +38,23 @@ L(N, D) = E + A / N^α + B / D^β
 |---|---|---|
 | `N` | number of parameters | your input |
 | `D` | number of training tokens | your input |
-| `E` | irreducible loss | 1.69 |
-| `A` | parameter term | 406.4 |
-| `B` | data term | 410.7 |
-| `α` | parameter exponent | 0.34 |
-| `β` | data exponent | 0.28 |
+| `E` | irreducible loss | 1.8172 |
+| `A` | parameter term | 482.01 |
+| `B` | data term | 2085.43 |
+| `α` | parameter exponent | 0.3478 |
+| `β` | data exponent | 0.3658 |
 
 Training compute is approximated with `C ≈ 6 · N · D`.
 
 ### 🎯 Training status
 
-The status uses the Chinchilla rule of thumb of about **20 tokens per parameter**:
+The compute-optimal ratio of tokens per parameter is **not fixed**. It depends on the model's compute budget, so the calculator minimises the loss for the same `6·N·D` and compares your ratio to that optimum. Roughly, it lands between 18 and 29 tokens per parameter for models from 10M to 70B parameters.
 
-| Tokens / Param | Status |
+| Your ratio vs. optimum | Status |
 |---|---|
-| below 14 | 🥀 Under-trained |
-| 14 to 26 | 😎 Perfectly trained |
-| above 26 | 💀 Over-trained |
+| below 70 % | 🥀 Under-trained |
+| 70 % to 130 % | 😎 Perfectly trained |
+| above 130 % | 💀 Over-trained |
 
 ## 🧪 Example
 
@@ -65,7 +65,8 @@ Same compute (`6·N·D ≈ 2.7e18` FLOPs), two very different models:
 | Parameters | 800M | 400M |
 | Tokens | 3.4B | 6.8B |
 | Tokens / Param | 4.25 | 17 |
-| Estimated val loss | **2.952** | **2.898** |
+| Optimum for its compute | ≈ 24 | ≈ 24 |
+| Estimated val loss | **2.883** | **2.836** |
 | Status | Under-trained | Perfectly trained |
 
 ➡️ **Model B wins**, even though it is half the size. It is also half as expensive at inference.
@@ -91,11 +92,10 @@ To host it for free, enable **GitHub Pages** under *Settings → Pages* and pick
 All constants live at the top of the script in `index.html`:
 
 ```js
-const K = {E:1.69, A:406.4, B:410.7, a:0.34, b:0.28};
-const OPT = 20; // tokens per parameter
+const K = {E:1.8172, A:482.01, B:2085.43, a:0.3478, b:0.3658};
 ```
 
-Fitted your own scaling law? Drop in your values and the whole page follows.
+Fitted your own scaling law? Drop in your values and the whole page follows, including the optimal tokens per parameter.
 
 ## 📄 License
 
