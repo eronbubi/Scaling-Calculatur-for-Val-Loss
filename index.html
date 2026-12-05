@@ -45,6 +45,17 @@ h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.025em;line-height:1.
 </header>
 
 <style>
+.seg{display:inline-flex;align-self:flex-start;padding:4px;gap:4px;background:var(--soft);border:1.5px solid var(--line);border-radius:14px}
+.seg button{border:0;background:transparent;color:var(--mute);font:700 14px var(--font);padding:9px 16px;border-radius:10px;cursor:pointer;transition:background .15s,color .15s}
+.seg button[aria-pressed="true"]{background:var(--g);color:#fff;box-shadow:0 4px 12px var(--g-glow)}
+.seg button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+</style>
+<div class="seg" role="group" aria-label="Modus">
+  <button type="button" id="modeCmp" aria-pressed="true">2 Modelle vergleichen</button>
+  <button type="button" id="modeOne" aria-pressed="false">1 Modell</button>
+</div>
+
+<style>
 .verdict{border-radius:18px;padding:20px;background:linear-gradient(135deg,var(--g-l),#f2fbf5);border:1px solid #bfe8cd;display:flex;align-items:center;gap:16px}
 .verdict .ico{width:44px;height:44px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-size:22px;flex:none}
 .verdict .big{font-size:24px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
@@ -88,6 +99,8 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
 .mark{position:absolute;top:-5px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px #fff;transition:left .25s}
 .scale{display:flex;justify-content:space-between;font:600 11px var(--mono);color:var(--mute)}
 .gl{font-size:12px;color:var(--mute)}
+.models.single{grid-template-columns:1fr;max-width:420px}
+.models.single #cardB{display:none}
 </style>
 <section class="models">
   <div class="card" id="cardA">
@@ -130,6 +143,28 @@ label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute
   </div>
 </section>
 
+<style>
+.export{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.export h2{margin:0;font-size:16px;font-weight:800}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns button{border:1.5px solid var(--g);background:#fff;color:var(--g-d);font:700 14px var(--mono);padding:10px 16px;border-radius:12px;cursor:pointer;transition:background .15s,color .15s}
+.btns button:hover{background:var(--g);color:#fff}
+.btns button.alt{border-color:var(--line);color:var(--mute)}
+.btns button.alt:hover{background:var(--soft);color:var(--ink)}
+.btns button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.toast{min-height:20px;font-size:13px;font-weight:600;color:var(--g-d)}
+</style>
+<section class="export">
+  <h2>Export</h2>
+  <div class="btns">
+    <button type="button" data-ext="json">.json</button>
+    <button type="button" data-ext="csv">.csv</button>
+    <button type="button" data-ext="md">.md</button>
+    <button type="button" class="alt" id="copyBtn">Kopieren</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</section>
+
 <style>.note{color:var(--mute);font-size:13px;margin:0;max-width:64ch;padding:14px 16px;background:var(--soft);border-radius:12px;border:1px solid var(--line)}</style>
 <p class="note">Schätzung nach dem Chinchilla-Fit (L = 1.82 + 482/N^0.348 + 2085/D^0.366, korrigierte Konstanten nach Besiroglu et al.). Gilt für Web-Text bei etwa einer Epoche. Das Optimum an Tokens pro Parameter wird für das Compute-Budget des jeweiligen Modells berechnet und ändert sich mit der Größe. "Perfekt trainiert" heißt: innerhalb von ±30 % davon.</p>
 </div>
@@ -165,19 +200,80 @@ function show(s,N,D,L){
   $('b'+s).style.left=lo+'%';$('b'+s).style.width=(hi-lo)+'%';
   $('m'+s).style.left=pos(st.r)+'%';
 }
+let mode='cmp', last=null;
+const rec=(N,D,L,st)=>({parameters:N,tokens:D,compute_flops:6*N*D,val_loss_estimate:+L.toFixed(4),tokens_per_param:+st.r.toFixed(2),optimal_tokens_per_param:+st.o.toFixed(2),status:st.t});
 function run(){
+  const single=mode==='one';
+  document.querySelector('.models').classList.toggle('single',single);
   const NA=+$('nA').value*+$('uNA').value,DA=+$('dA').value*+$('uDA').value,NB=+$('nB').value*+$('uNB').value,DB=+$('dB').value*+$('uDB').value;
-  if(!(NA>0&&DA>0&&NB>0&&DB>0)){$('vBig').textContent='Bitte positive Werte eintragen';$('vSub').textContent='';return}
-  const LA=loss(NA,DA),LB=loss(NB,DB);
-  show('A',NA,DA,LA);show('B',NB,DB,LB);
-  const d=Math.abs(LA-LB);
-  $('cardA').classList.toggle('win',LA<LB-1e-9);
-  $('cardB').classList.toggle('win',LB<LA-1e-9);
-  $('vBig').textContent=d<0.0005?'Gleichstand':(LA<LB?'Modell A ist besser':'Modell B ist besser');
-  $('vIco').textContent=d<0.0005?'=':(LA<LB?'A':'B');
+  const okA=NA>0&&DA>0, okB=NB>0&&DB>0;
+  if(!okA||(!single&&!okB)){$('vBig').textContent='Bitte positive Werte eintragen';$('vSub').textContent='';$('vIco').textContent='!';last=null;return}
+  const LA=loss(NA,DA), stA=status(NA,DA);
+  show('A',NA,DA,LA);
+  if(single){
+    $('cardA').classList.remove('win');$('cardB').classList.remove('win');
+    $('vBig').textContent=stA.t;
+    $('vIco').textContent=stA.c==='good'?'✓':'!';
+    $('vSub').textContent=`Loss ${LA.toFixed(3)} · ${stA.r.toFixed(1)} Tokens/Param`;
+    last={mode:'single',models:[{name:'A',...rec(NA,DA,LA,stA)}],winner:null};
+    return;
+  }
+  const LB=loss(NB,DB), stB=status(NB,DB);
+  show('B',NB,DB,LB);
+  const d=Math.abs(LA-LB), w=d<0.0005?'tie':(LA<LB?'A':'B');
+  $('cardA').classList.toggle('win',w==='A');
+  $('cardB').classList.toggle('win',w==='B');
+  $('vBig').textContent=w==='tie'?'Gleichstand':'Modell '+w+' ist besser';
+  $('vIco').textContent=w==='tie'?'=':w;
   $('vSub').textContent=`Loss-Differenz ${d.toFixed(3)}`;
+  last={mode:'compare',models:[{name:'A',...rec(NA,DA,LA,stA)},{name:'B',...rec(NB,DB,LB,stB)}],winner:w,loss_difference:+d.toFixed(4)};
 }
+function setMode(m){
+  mode=m;
+  $('modeCmp').setAttribute('aria-pressed',m==='cmp');
+  $('modeOne').setAttribute('aria-pressed',m==='one');
+  run();
+}
+$('modeCmp').addEventListener('click',()=>setMode('cmp'));
+$('modeOne').addEventListener('click',()=>setMode('one'));
 document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',run));
+
+// Export
+const COLS=['model','parameters','tokens','compute_flops','val_loss_estimate','tokens_per_param','optimal_tokens_per_param','status'];
+function build(ext){
+  const base='scaling-calculator';
+  if(ext==='json')return {name:base+'.json',data:JSON.stringify({generated_by:'Scaling-Rechner by Convergent',formula:'L = E + A/N^a + B/D^b',constants:K,...last},null,2)};
+  if(ext==='csv'){
+    const rows=last.models.map(m=>COLS.map(c=>c==='model'?m.name:m[c]).join(','));
+    return {name:base+'.csv',data:[COLS.join(','),...rows].join('\n')+'\n'};
+  }
+  const head='| Modell | Parameter | Tokens | Compute (FLOPs) | Val-Loss | Tokens/Param | Optimum | Status |\n|---|---|---|---|---|---|---|---|';
+  const rows=last.models.map(m=>`| ${m.name} | ${m.parameters.toExponential(2)} | ${m.tokens.toExponential(2)} | ${m.compute_flops.toExponential(2)} | ${m.val_loss_estimate} | ${m.tokens_per_param} | ${m.optimal_tokens_per_param} | ${m.status} |`);
+  const win=last.winner&&last.winner!=='tie'?`\n\n**Besser: Modell ${last.winner}** (Loss-Differenz ${last.loss_difference})`:(last.winner==='tie'?'\n\n**Gleichstand**':'');
+  return {name:base+'.md',data:`# Scaling-Rechner by Convergent\n\n${head}\n${rows.join('\n')}${win}\n`};
+}
+let dl=null;
+try{if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}}catch(e){}
+function say(t){$('toast').textContent=t}
+async function exportFile(ext){
+  if(!last){say('Erst gültige Werte eintragen.');return}
+  const {name,data}=build(ext);
+  if(dl){
+    try{await dl.save({filename:name,data});say('Gespeichert: '+name)}
+    catch(e){say(e&&e.code==='declined'?'Abgebrochen.':'Speichern geht hier nicht. Nimm "Kopieren".')}
+    return;
+  }
+  const url=URL.createObjectURL(new Blob([data],{type:'text/plain'}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  say('Exportiert: '+name);
+}
+document.querySelectorAll('[data-ext]').forEach(b=>b.addEventListener('click',()=>exportFile(b.dataset.ext)));
+$('copyBtn').addEventListener('click',async()=>{
+  if(!last){say('Erst gültige Werte eintragen.');return}
+  try{await navigator.clipboard.writeText(build('json').data);say('JSON kopiert.')}
+  catch(e){say('Kopieren wurde blockiert.')}
+});
 run();
 </script>
 </body>

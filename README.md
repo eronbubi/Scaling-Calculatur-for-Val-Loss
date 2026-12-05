@@ -22,6 +22,8 @@
 | 🧮 **Val loss estimate** | Predicts the validation loss of a model from its size and training tokens |
 | 🏆 **Winner** | Shows which of the two models ends up better and by how much |
 | 🎯 **Training status** | Tells you if a model is **under-trained**, **perfectly trained** or **over-trained** |
+| 🔀 **Two modes** | Compare two models, or check a single one |
+| 💾 **Export** | Save the result as `.json`, `.csv` or `.md`, or copy it |
 | 🔢 **Flexible units** | Pick `K`, `M`, `B` or `T` for every input, no manual conversion |
 | ⚡ **Live** | Results update while you type |
 | 📦 **Zero dependencies** | One `index.html`. Open it and go |
@@ -58,7 +60,7 @@ The compute-optimal ratio of tokens per parameter is **not fixed**. It depends o
 
 ## 🧪 Example
 
-Same compute (`6·N·D ≈ 2.7e18` FLOPs), two very different models:
+Same compute (`6·N·D ≈ 1.6e19` FLOPs), two very different models:
 
 | | Model A | Model B |
 |---|---|---|
