@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Weiß mit grünem Akzent, bewusst nur hell. Punktraster + grüner Glow, dunkelgrüne Urteil-Karte, Karten mit Gauge, Verlaufs-Chart, Export. */
+/* Weiß mit grünem Akzent, bewusst nur hell. Modi: Vergleich, Einzeln, Planer (body[data-mode]). */
 :root{
   --bg:#ffffff; --soft:#f4faf6; --card:#ffffff; --ink:#0d1b13; --mute:#5b6e63; --line:#e1ebe4;
   --g:#16a34a; --g-d:#0f7a36; --g-x:#0a3d22; --g-l:#dcf5e5; --g-glow:rgba(22,163,74,.18);
@@ -25,19 +25,24 @@ body{margin:0;color:var(--ink);font:400 16px/1.5 var(--font);min-height:100%;
     radial-gradient(rgba(13,27,19,.07) 1px,transparent 1.2px) 0 0/22px 22px,
     var(--bg)}
 h1,h2{text-wrap:balance}
+button{font-family:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-mode="cmp">
 <style>
-.wrap{max-width:780px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:18px}
+.wrap{max-width:800px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:18px}
 .head{display:flex;align-items:center;gap:14px}
 .logo{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#22c55e,var(--g-d));display:grid;place-items:center;box-shadow:0 10px 24px var(--g-glow),inset 0 1px 0 rgba(255,255,255,.35);flex:none}
 h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 h1 em{font-style:normal;background:linear-gradient(90deg,var(--g-d),#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .by{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;color:var(--g-d);background:var(--g-l);padding:2px 10px;border-radius:999px}
-.tag{margin-left:auto;font:700 11px var(--mono);color:var(--mute);border:1.5px solid var(--line);border-radius:999px;padding:5px 10px;background:#fff;white-space:nowrap}
-@media (max-width:520px){.tag{display:none}}
+.hr{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tag{font:700 11px var(--mono);color:var(--mute);border:1.5px solid var(--line);border-radius:999px;padding:5px 10px;background:#fff;white-space:nowrap}
+@media (max-width:560px){.tag{display:none}}
+.lang{display:inline-flex;padding:3px;gap:2px;background:#fff;border:1.5px solid var(--line);border-radius:999px}
+.lang button{border:0;background:transparent;color:var(--mute);font:700 12px var(--mono);padding:5px 10px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--g);color:#fff}
 </style>
 <div class="wrap">
 <header class="head">
@@ -45,34 +50,48 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--g-d),#22c55e);-we
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16h18"/><path d="M6 8c3 0 4 8 14 9"/></svg>
   </div>
   <div>
-    <h1>Scaling-<em>Rechner</em></h1>
+    <h1><span data-i18n="app1">Scaling-</span><em data-i18n="app2">Rechner</em></h1>
     <span class="by">by Convergent</span>
   </div>
-  <span class="tag">Chinchilla-Fit</span>
+  <div class="hr">
+    <span class="tag">Chinchilla-Fit</span>
+    <div class="lang" role="group" aria-label="Language"><button type="button" id="langDe" aria-pressed="true">DE</button><button type="button" id="langEn" aria-pressed="false">EN</button></div>
+  </div>
 </header>
 
 <style>
 .bar{display:flex;flex-direction:column;gap:12px}
-.seg{display:inline-flex;align-self:flex-start;padding:4px;gap:4px;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(13,27,19,.04)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;padding:4px;gap:4px;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(13,27,19,.04)}
 .seg button{border:0;background:transparent;color:var(--mute);font:700 14px var(--font);padding:9px 16px;border-radius:10px;cursor:pointer;transition:background .15s,color .15s}
 .seg button[aria-pressed="true"]{background:var(--g);color:#fff;box-shadow:0 4px 12px var(--g-glow)}
-.seg button:focus-visible,.chip:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.seg.sm button{padding:6px 12px;font-size:13px}
+.seg button:focus-visible,.chip:focus-visible,.tool:focus-visible,.mini:focus-visible,.lang button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.tool{border:1.5px solid var(--line);background:#fff;color:var(--mute);font:700 13px var(--font);padding:8px 13px;border-radius:12px;cursor:pointer}
+.tool:hover{border-color:var(--g);color:var(--g-d)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips span{font-size:12px;font-weight:700;color:var(--mute);align-self:center;white-space:nowrap}
 .chip{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 13px var(--font);padding:7px 13px;border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
 .chip:hover{border-color:var(--g);background:var(--g-l);transform:translateY(-1px)}
+body:not([data-mode="cmp"]) #swapBtn{display:none}
 </style>
 <div class="bar">
-  <div class="seg" role="group" aria-label="Modus">
-    <button type="button" id="modeCmp" aria-pressed="true">2 Modelle vergleichen</button>
-    <button type="button" id="modeOne" aria-pressed="false">1 Modell</button>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Mode">
+      <button type="button" id="modeCmp" aria-pressed="true" data-i18n="mode_cmp">2 Modelle vergleichen</button>
+      <button type="button" id="modeOne" aria-pressed="false" data-i18n="mode_one">1 Modell</button>
+      <button type="button" id="modePlan" aria-pressed="false" data-i18n="mode_plan">Planer</button>
+    </div>
+    <button type="button" class="tool" id="swapBtn" data-i18n="swap">A ⇄ B</button>
+    <button type="button" class="tool" id="resetBtn" data-i18n="reset">Zurücksetzen</button>
   </div>
-  <div class="chips" aria-label="Beispiele">
-    <span>Beispiele</span>
+  <div class="chips">
+    <span data-i18n="examples">Beispiele</span>
     <button type="button" class="chip" data-preset="mine">800M vs. 400M</button>
     <button type="button" class="chip" data-preset="chin">Chinchilla vs. Gopher</button>
     <button type="button" class="chip" data-preset="llama">Llama 3 8B</button>
+    <button type="button" class="chip" data-preset="small">30M × 1B</button>
   </div>
 </div>
 
@@ -99,270 +118,622 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--g-d),#22c55e);-we
 </section>
 
 <style>
-.models{display:grid;grid-template-columns:1fr;gap:16px}
-@media (min-width:640px){.models{grid-template-columns:1fr 1fr}}
-.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;box-shadow:0 1px 2px rgba(13,27,19,.04),0 14px 34px -20px rgba(13,27,19,.22);transition:border-color .2s,box-shadow .2s,transform .2s}
-.card.win{border-color:var(--g);box-shadow:0 0 0 4px var(--g-glow),0 16px 34px -18px rgba(22,163,74,.55)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;box-shadow:0 1px 2px rgba(13,27,19,.04),0 14px 34px -20px rgba(13,27,19,.22);transition:border-color .2s,box-shadow .2s}
 .card h2{margin:0;font-size:16px;font-weight:800;display:flex;align-items:center;gap:10px}
-.badge{width:30px;height:30px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 14px var(--mono)}
-.card.win .badge{background:var(--g)}
-.crown{margin-left:auto;font-size:12px;font-weight:800;color:var(--g-d);background:var(--g-l);padding:3px 10px;border-radius:999px;display:none}
-.card.win .crown{display:inline-block}
-label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.hint{margin:-6px 0 0;font-size:13px;color:var(--mute)}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.04em;text-transform:uppercase;min-width:0}
 .field{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:13px;padding:0 6px 0 14px;background:var(--soft);transition:border-color .15s,background .15s,box-shadow .15s}
 .field:focus-within{border-color:var(--g);background:#fff;box-shadow:0 0 0 3px var(--g-glow)}
 .field input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:700 22px var(--mono);padding:11px 0}
 .field input:focus{outline:none}
-.field select{border:0;background:var(--g-l);color:var(--g-d);font:700 15px var(--mono);padding:7px 8px;border-radius:9px;cursor:pointer}
+.field select{border:0;background:var(--g-l);color:var(--g-d);font:700 15px var(--mono);padding:7px 8px;border-radius:9px;cursor:pointer;max-width:100%}
 .field select:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+.field.sel{padding:6px}
+.field.sel select{flex:1;font-size:14px;padding:8px 10px}
+.field.sm input{font-size:17px;padding:8px 0}
+.mini{border:1.5px solid var(--g);background:#fff;color:var(--g-d);font:700 13px var(--font);padding:7px 12px;border-radius:10px;cursor:pointer}
+.mini:hover{background:var(--g);color:#fff}
+</style>
+<style>
+.models{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:680px){.models{grid-template-columns:1fr 1fr}}
+.models .card.win{border-color:var(--g);box-shadow:0 0 0 4px var(--g-glow),0 16px 34px -18px rgba(22,163,74,.55)}
+.badge{min-width:30px;height:30px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 14px var(--mono)}
+.card.win .badge{background:var(--g)}
+.crown{margin-left:auto;font-size:12px;font-weight:800;color:var(--g-d);background:var(--g-l);padding:3px 10px;border-radius:999px;display:none}
+.card.win .crown{display:inline-block}
+.inputs{display:flex;flex-direction:column;gap:14px}
+details.arch{border:1.5px dashed var(--line);border-radius:12px;padding:8px 12px}
+details.arch summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--g-d)}
+details.arch summary:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:6px}
+.archgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.archout{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font:700 14px var(--mono)}
 .res{border-top:1px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 .lossl{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
 .loss{font:700 44px/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ppl{font:600 13px var(--mono);color:var(--mute);margin-top:4px}
 .pill{align-self:flex-start;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px}
 .pill.good{color:var(--g-d);background:var(--g-l)}
 .pill.warn{color:var(--warn);background:var(--warn-l)}
 .pill.bad{color:var(--bad);background:var(--bad-l)}
+.dims{display:none;font:700 16px var(--mono)}
 .ratio{font-size:13px;color:var(--mute);font-family:var(--mono)}
+.ratio:empty{display:none}
+.stats{display:flex;flex-wrap:wrap;gap:6px}
+.stats span{font:700 12px var(--mono);background:var(--soft);border:1px solid var(--line);padding:4px 9px;border-radius:999px;color:var(--ink)}
 .gauge{position:relative;height:12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);margin-top:4px}
 .band{position:absolute;top:-1px;bottom:-1px;border-radius:999px;background:linear-gradient(90deg,#bdeccf,#86efac);border:1px solid #7ad79b}
 .mark{position:absolute;top:-5px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px #fff;transition:left .3s}
 .scale{display:flex;justify-content:space-between;font:600 11px var(--mono);color:var(--mute)}
 .gl{font-size:12px;color:var(--mute)}
-.models.single{grid-template-columns:1fr;max-width:440px}
+.models.single{grid-template-columns:1fr;max-width:460px}
 .models.single #cardB{display:none}
+body[data-mode="plan"] #cardA .inputs{display:none}
+body[data-mode="plan"] .dims{display:block}
+.planner{display:none}
+body[data-mode="plan"] .planner{display:flex}
+.pgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:560px){.pgrid{grid-template-columns:1fr 1fr}}
 </style>
+<section class="planner card" id="planner">
+  <h2 data-i18n="plan_title">Budget-Planer</h2>
+  <p class="hint" data-i18n="plan_hint">Findet das beste Modell für dein Budget.</p>
+  <div class="pgrid">
+    <label for="pGiven"><span data-i18n="plan_given">Gegeben</span>
+      <div class="field sel"><select id="pGiven">
+        <option value="gpuh" data-i18n="g_gpuh">GPU-Stunden</option>
+        <option value="flops" data-i18n="g_flops">Compute (FLOPs)</option>
+        <option value="params" data-i18n="g_params">Parameter</option>
+        <option value="tokens" data-i18n="g_tokens">Tokens</option>
+      </select></div>
+    </label>
+    <label for="pVal"><span data-i18n="amount">Menge</span>
+      <div class="field"><input id="pVal" type="number" inputmode="decimal" min="0" step="any" value="100"><select id="pUnit" aria-label="Unit"></select></div>
+    </label>
+  </div>
+</section>
+
 <section class="models">
   <div class="card" id="cardA">
-    <h2><span class="badge">A</span>Modell A<span class="crown">Gewinner</span></h2>
-    <label for="nA">Parameter
-      <div class="field"><input id="nA" type="number" inputmode="decimal" min="0" step="any" value="800"><select id="uNA" aria-label="Einheit Parameter A"><option value="1e3">K</option><option value="1e6" selected>M</option><option value="1e9">B</option><option value="1e12">T</option></select></div>
-    </label>
-    <label for="dA">Tokens
-      <div class="field"><input id="dA" type="number" inputmode="decimal" min="0" step="any" value="3.4"><select id="uDA" aria-label="Einheit Tokens A"><option value="1e6">M</option><option value="1e9" selected>B</option><option value="1e12">T</option></select></div>
-    </label>
+    <h2><span class="badge" id="bgA">A</span><span id="tA">Modell A</span><span class="crown" data-i18n="winner">Gewinner</span></h2>
+    <div class="inputs">
+      <label for="nA"><span data-i18n="params">Parameter</span>
+        <div class="field"><input id="nA" type="number" inputmode="decimal" min="0" step="any" value="800"><select id="uNA" aria-label="Unit parameters A"><option value="1e3">K</option><option value="1e6" selected>M</option><option value="1e9">B</option><option value="1e12">T</option></select></div>
+      </label>
+      <details class="arch"><summary data-i18n="arch">Aus Architektur berechnen</summary>
+        <div class="archgrid">
+          <label for="aLA"><span data-i18n="layers">Layer</span><div class="field sm"><input id="aLA" type="number" min="1" step="1" value="12"></div></label>
+          <label for="aDA"><span data-i18n="dmodel">Breite</span><div class="field sm"><input id="aDA" type="number" min="1" step="1" value="768"></div></label>
+          <label for="aVA"><span data-i18n="vocab">Vokabular</span><div class="field sm"><input id="aVA" type="number" min="0" step="1" value="50257"></div></label>
+        </div>
+        <div class="archout"><span id="aOA"></span><button type="button" class="mini" data-arch="A" data-i18n="apply">Übernehmen</button></div>
+      </details>
+      <label for="dA"><span data-i18n="tokens">Tokens</span>
+        <div class="field"><input id="dA" type="number" inputmode="decimal" min="0" step="any" value="3.4"><select id="uDA" aria-label="Unit tokens A"><option value="1e6">M</option><option value="1e9" selected>B</option><option value="1e12">T</option></select></div>
+      </label>
+      <label for="eA"><span data-i18n="epochs">Epochen</span>
+        <div class="field sm"><input id="eA" type="number" inputmode="decimal" min="1" step="any" value="1"></div>
+      </label>
+    </div>
     <div class="res">
-      <div><div class="lossl">Validierungsloss</div><div class="loss" id="lA"></div></div>
+      <div><div class="lossl" data-i18n="val_loss">Validierungsloss</div><div class="loss" id="lA"></div><div class="ppl" id="pA"></div></div>
       <span class="pill" id="sA"></span>
+      <div class="dims" id="dmA"></div>
       <div>
         <div class="gauge"><div class="band" id="bA"></div><div class="mark" id="mA"></div></div>
         <div class="scale"><span>1</span><span>10</span><span>100</span></div>
-        <div class="gl">Tokens pro Parameter, grün = optimaler Bereich</div>
+        <div class="gl" data-i18n="tpp_axis">Tokens pro Parameter, grün = optimaler Bereich</div>
       </div>
       <div class="ratio" id="rA"></div>
+      <div class="ratio" id="xA"></div>
+      <div class="stats" id="stA"></div>
     </div>
   </div>
   <div class="card" id="cardB">
-    <h2><span class="badge">B</span>Modell B<span class="crown">Gewinner</span></h2>
-    <label for="nB">Parameter
-      <div class="field"><input id="nB" type="number" inputmode="decimal" min="0" step="any" value="400"><select id="uNB" aria-label="Einheit Parameter B"><option value="1e3">K</option><option value="1e6" selected>M</option><option value="1e9">B</option><option value="1e12">T</option></select></div>
-    </label>
-    <label for="dB">Tokens
-      <div class="field"><input id="dB" type="number" inputmode="decimal" min="0" step="any" value="6.8"><select id="uDB" aria-label="Einheit Tokens B"><option value="1e6">M</option><option value="1e9" selected>B</option><option value="1e12">T</option></select></div>
-    </label>
+    <h2><span class="badge">B</span><span id="tB">Modell B</span><span class="crown" data-i18n="winner">Gewinner</span></h2>
+    <div class="inputs">
+      <label for="nB"><span data-i18n="params">Parameter</span>
+        <div class="field"><input id="nB" type="number" inputmode="decimal" min="0" step="any" value="400"><select id="uNB" aria-label="Unit parameters B"><option value="1e3">K</option><option value="1e6" selected>M</option><option value="1e9">B</option><option value="1e12">T</option></select></div>
+      </label>
+      <details class="arch"><summary data-i18n="arch">Aus Architektur berechnen</summary>
+        <div class="archgrid">
+          <label for="aLB"><span data-i18n="layers">Layer</span><div class="field sm"><input id="aLB" type="number" min="1" step="1" value="12"></div></label>
+          <label for="aDB"><span data-i18n="dmodel">Breite</span><div class="field sm"><input id="aDB" type="number" min="1" step="1" value="768"></div></label>
+          <label for="aVB"><span data-i18n="vocab">Vokabular</span><div class="field sm"><input id="aVB" type="number" min="0" step="1" value="50257"></div></label>
+        </div>
+        <div class="archout"><span id="aOB"></span><button type="button" class="mini" data-arch="B" data-i18n="apply">Übernehmen</button></div>
+      </details>
+      <label for="dB"><span data-i18n="tokens">Tokens</span>
+        <div class="field"><input id="dB" type="number" inputmode="decimal" min="0" step="any" value="6.8"><select id="uDB" aria-label="Unit tokens B"><option value="1e6">M</option><option value="1e9" selected>B</option><option value="1e12">T</option></select></div>
+      </label>
+      <label for="eB"><span data-i18n="epochs">Epochen</span>
+        <div class="field sm"><input id="eB" type="number" inputmode="decimal" min="1" step="any" value="1"></div>
+      </label>
+    </div>
     <div class="res">
-      <div><div class="lossl">Validierungsloss</div><div class="loss" id="lB"></div></div>
+      <div><div class="lossl" data-i18n="val_loss">Validierungsloss</div><div class="loss" id="lB"></div><div class="ppl" id="pB"></div></div>
       <span class="pill" id="sB"></span>
       <div>
         <div class="gauge"><div class="band" id="bB"></div><div class="mark" id="mB"></div></div>
         <div class="scale"><span>1</span><span>10</span><span>100</span></div>
-        <div class="gl">Tokens pro Parameter, grün = optimaler Bereich</div>
+        <div class="gl" data-i18n="tpp_axis">Tokens pro Parameter, grün = optimaler Bereich</div>
       </div>
       <div class="ratio" id="rB"></div>
+      <div class="ratio" id="xB"></div>
+      <div class="stats" id="stB"></div>
     </div>
   </div>
 </section>
 
 <style>
-.chartcard{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(13,27,19,.04),0 14px 34px -20px rgba(13,27,19,.22)}
-.chartcard h2{margin:0 0 2px;font-size:16px;font-weight:800}
-.chartcard p{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.hw{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (min-width:640px){.hw{grid-template-columns:repeat(4,1fr)}}
+.hw .field input{font-size:17px;padding:9px 0}
+.hwchips{display:flex;flex-wrap:wrap;gap:8px}
+.hwchips .chip{padding:6px 11px;font-size:12px}
+.small{font-size:12px;color:var(--mute);margin:0}
+</style>
+<section class="card">
+  <h2 data-i18n="hw_title">Hardware &amp; Annahmen</h2>
+  <div class="hwchips">
+    <button type="button" class="chip" data-tf="32">RTX 3060 Ti ≈32</button>
+    <button type="button" class="chip" data-tf="165">RTX 4090 ≈165</button>
+    <button type="button" class="chip" data-tf="312">A100 312</button>
+    <button type="button" class="chip" data-tf="989">H100 989</button>
+  </div>
+  <div class="hw">
+    <label for="tf"><span data-i18n="hw_tf">Leistung (TFLOPs)</span><div class="field sm"><input id="tf" type="number" inputmode="decimal" min="0" step="any" value="312"></div></label>
+    <label for="mfu"><span data-i18n="hw_mfu">MFU (%)</span><div class="field sm"><input id="mfu" type="number" inputmode="decimal" min="0" max="100" step="any" value="40"></div></label>
+    <label for="price"><span data-i18n="hw_price">Preis (€/h)</span><div class="field sm"><input id="price" type="number" inputmode="decimal" min="0" step="any" value="1.5"></div></label>
+    <label for="inf"><span data-i18n="hw_inf">Inference-Tokens (Mrd)</span><div class="field sm"><input id="inf" type="number" inputmode="decimal" min="0" step="any" value="0"></div></label>
+  </div>
+  <p class="small" data-i18n="hw_note">Richtwerte.</p>
+</section>
+
+<style>
+.chartcard h2{justify-content:space-between;flex-wrap:wrap}
+.chartcard p{margin:0;font-size:13px;color:var(--mute)}
 .chartcard svg{width:100%;height:auto;display:block}
-.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font:600 12px var(--mono);color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font:600 12px var(--mono);color:var(--mute)}
 .legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
 </style>
-<section class="chartcard">
-  <h2>Loss-Kurve</h2>
-  <p>So verändert sich der Loss, wenn du das Modell mit mehr oder weniger Tokens trainierst. Der Punkt ist dein aktueller Stand.</p>
-  <svg id="chart" viewBox="0 0 640 360" role="img" aria-label="Loss über Trainings-Tokens"></svg>
+<section class="card chartcard">
+  <h2><span data-i18n="chart_title">Loss-Kurve</span>
+    <div class="seg sm" role="group" aria-label="Chart"><button type="button" id="tabTok" aria-pressed="true" data-i18n="tab_tokens">Über Tokens</button><button type="button" id="tabIso" aria-pressed="false">IsoFLOP</button></div>
+  </h2>
+  <p id="chartDesc"></p>
+  <svg id="chart" viewBox="0 0 640 360" role="img" aria-label="Chart"></svg>
   <div class="legend" id="legend"></div>
 </section>
 
 <style>
-.export{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(13,27,19,.04),0 14px 34px -20px rgba(13,27,19,.22)}
-.export h2{margin:0;font-size:16px;font-weight:800}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:0}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600}
+tr:last-child td{border-bottom:0}
+tr.base td{background:var(--g-l);color:var(--g-x)}
+</style>
+<section class="card">
+  <h2 data-i18n="fc_title">Prognose</h2>
+  <p class="hint" data-i18n="fc_desc">Bestes Modell, wenn du das Budget vervielfachst.</p>
+  <div class="tw"><table>
+    <thead><tr><th data-i18n="th_x">Compute</th><th data-i18n="th_n">Parameter</th><th data-i18n="th_d">Tokens</th><th data-i18n="th_l">Loss</th><th data-i18n="th_gain">Gewinn</th></tr></thead>
+    <tbody id="fc"></tbody>
+  </table></div>
+</section>
+
+<style>
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btns button{border:1.5px solid var(--g);background:#fff;color:var(--g-d);font:700 14px var(--mono);padding:10px 16px;border-radius:12px;cursor:pointer;transition:background .15s,color .15s,transform .15s}
 .btns button:hover{background:var(--g);color:#fff;transform:translateY(-1px)}
 .btns button.main{background:linear-gradient(135deg,#16a34a,#0f7a36);color:#fff;border-color:transparent;box-shadow:0 8px 18px -8px rgba(15,122,54,.8)}
-.btns button.alt{border-color:var(--line);color:var(--mute)}
+.btns button.alt{border-color:var(--line);color:var(--mute);font-family:var(--font)}
 .btns button.alt:hover{background:var(--soft);color:var(--ink)}
 .btns button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 .toast{min-height:20px;font-size:13px;font-weight:600;color:var(--g-d)}
-.note{color:var(--mute);font-size:13px;margin:0;max-width:66ch;padding:14px 16px;background:rgba(244,250,246,.8);border-radius:14px;border:1px solid var(--line)}
+.hist{display:flex;flex-direction:column;gap:8px}
+.hist button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font:600 13px var(--mono);color:var(--ink);cursor:pointer}
+.hist button:hover{border-color:var(--g);background:var(--g-l)}
+.hist .empty{font-size:13px;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin:0;max-width:68ch;padding:14px 16px;background:rgba(244,250,246,.8);border-radius:14px;border:1px solid var(--line)}
 </style>
-<section class="export">
-  <h2>Export</h2>
+<section class="card">
+  <h2 data-i18n="exp_title">Export</h2>
   <div class="btns">
-    <button type="button" class="main" data-ext="png">Als Bild (.png)</button>
+    <button type="button" class="main" data-ext="png" data-i18n="exp_png">Als Bild (.png)</button>
     <button type="button" data-ext="json">.json</button>
     <button type="button" data-ext="csv">.csv</button>
     <button type="button" data-ext="md">.md</button>
-    <button type="button" class="alt" id="copyBtn">Kopieren</button>
+    <button type="button" class="alt" id="copyBtn" data-i18n="copy">JSON kopieren</button>
+    <button type="button" class="alt" id="shareBtn" data-i18n="copy_text">Text kopieren</button>
+    <button type="button" class="alt" id="saveBtn" data-i18n="save_hist">Im Verlauf speichern</button>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </section>
 
-<p class="note">Schätzung nach dem Chinchilla-Fit (L = 1.82 + 482/N^0.348 + 2085/D^0.366, korrigierte Konstanten nach Besiroglu et al.). Gilt für Web-Text bei etwa einer Epoche. Das Optimum an Tokens pro Parameter wird für das Compute-Budget des jeweiligen Modells berechnet und ändert sich mit der Größe. "Perfekt trainiert" heißt: innerhalb von ±30 % davon.</p>
+<section class="card">
+  <h2><span data-i18n="hist_title">Verlauf</span><button type="button" class="mini" id="histClear" data-i18n="hist_clear">Löschen</button></h2>
+  <div class="hist" id="hist"></div>
+</section>
+
+<p class="note" data-i18n="note">Schätzung nach dem Chinchilla-Fit.</p>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
 const K={E:1.8172,A:482.01,B:2085.43,a:0.3478,b:0.3658}; // Chinchilla fit, corrected (Besiroglu et al. 2024)
+const RSTAR=15.4; // Muennighoff et al. 2023: decay constant for repeated data
+
+/* ---------- i18n ---------- */
+const I18N={
+de:{app1:'Scaling-',app2:'Rechner',app_plain:'Scaling-Rechner',
+ mode_cmp:'2 Modelle vergleichen',mode_one:'1 Modell',mode_plan:'Planer',swap:'A ⇄ B',reset:'Zurücksetzen',examples:'Beispiele',
+ model:'Modell',winner:'Gewinner',optimum:'Optimum',params:'Parameter',tokens:'Tokens',epochs:'Epochen',
+ arch:'Aus Architektur berechnen',layers:'Layer',dmodel:'Breite',vocab:'Vokabular',apply:'Übernehmen',
+ val_loss:'Validierungsloss',ppl:'Perplexity',tpp_axis:'Tokens pro Parameter, grün = optimaler Bereich',
+ st_under:'Untertrainiert',st_perfect:'Perfekt trainiert',st_over:'Übertrainiert',
+ tpp_line:'{0} Tokens/Param, Optimum ≈ {1}',eff_line:'{0} Epochen, effektive Tokens: {1}',
+ time:'Zeit',cost:'Kosten',lifetime:'Lifetime',
+ v_better:'Modell {0} ist besser',v_tie:'Gleichstand',v_diff:'Loss-Differenz {0}',v_enter:'Bitte positive Werte eintragen',
+ chip_same:'Gleicher Compute',chip_cx:'Compute ×{0}',chip_c:'Compute {0} FLOPs',chip_opt:'Optimum ≈ {0} Tok/Param',chip_limit:'Limit {0}',chip_h:'{0} GPU-Std.',
+ plan_title:'Budget-Planer',plan_hint:'Findet das beste Modell für dein Budget oder für eine feste Größe.',plan_given:'Gegeben',amount:'Menge',
+ g_gpuh:'GPU-Stunden',g_flops:'Compute (FLOPs)',g_params:'Parameter',g_tokens:'Tokens',
+ plan_best:'Bestes Modell: {0} Parameter × {1} Tokens',png_plan:'Optimum: {0} × {1}',
+ hw_title:'Hardware & Annahmen',hw_tf:'Leistung (TFLOPs)',hw_mfu:'MFU (%)',hw_price:'Preis (€/h)',hw_inf:'Inference-Tokens (Mrd)',
+ hw_note:'Richtwerte zum Anpassen. Die MFU (wie viel der Spitzenleistung wirklich ankommt) ist die größte Unsicherheit, 30 bis 50 % sind typisch. Bei Inference-Tokens > 0 zeigt jedes Modell den Lifetime-Compute aus Training plus Betrieb.',
+ chart_title:'Loss-Kurve',tab_tokens:'Über Tokens',
+ cd_tok:'So verändert sich der Loss, wenn du mit mehr oder weniger Tokens trainierst. Der Punkt ist dein Stand.',
+ cd_iso:'Gleicher Compute, verschiedene Modellgrößen. Der Stern ist die beste Größe für dieses Budget.',
+ ax_tok:'Effektive Trainings-Tokens',ax_par:'Parameter',ax_loss:'Val-Loss',
+ leg_floor:'gestrichelt = Grenze bei unendlich Tokens',leg_star:'Stern = Optimum bei diesem Compute',
+ fc_title:'Prognose: mehr Compute',fc_desc:'Bestes Modell (1 Epoche), wenn du das Budget vervielfachst.',
+ th_x:'Compute',th_n:'Parameter',th_d:'Tokens',th_l:'Loss',th_gain:'Gewinn',
+ exp_title:'Export',exp_png:'Als Bild (.png)',copy:'JSON kopieren',copy_text:'Text kopieren',save_hist:'Im Verlauf speichern',
+ t_saved:'Gespeichert: {0}',t_exported:'Exportiert: {0}',t_cancel:'Abgebrochen.',t_nosave:'Speichern geht hier nicht. Nimm "JSON kopieren".',
+ t_nodata:'Erst gültige Werte eintragen.',t_cj:'JSON kopiert.',t_ct:'Text kopiert.',t_blocked:'Kopieren wurde blockiert.',t_hist:'Im Verlauf gespeichert.',t_img:'Bild konnte nicht erstellt werden.',
+ hist_title:'Verlauf',hist_empty:'Noch nichts gespeichert.',hist_clear:'Löschen',
+ sh_cmp:'Modell {0} schlägt Modell {1}: Loss {2} vs. {3} ({4} vs. {5}). Berechnet mit dem Scaling-Rechner by Convergent.',
+ sh_tie:'Gleichstand: Loss {0} ({1} vs. {2}). Berechnet mit dem Scaling-Rechner by Convergent.',
+ sh_one:'Modell mit {0}: geschätzter Loss {1}, {2}. Berechnet mit dem Scaling-Rechner by Convergent.',
+ sh_plan:'Bestes Modell für {0} FLOPs: {1}, Loss {2}. Berechnet mit dem Scaling-Rechner by Convergent.',
+ png_foot:'Schätzung nach Chinchilla-Fit (Besiroglu et al.) · Web-Text · Convergent',png_param:'Parameter',png_tok:'Tokens',
+ note:'Schätzung nach dem Chinchilla-Fit (L = 1.82 + 482/N^0.348 + 2085/D^0.366, korrigierte Konstanten nach Besiroglu et al.). Gilt für Web-Text. Mehrere Epochen werden nach Muennighoff et al. in effektive Tokens umgerechnet. Das Optimum an Tokens pro Parameter wird für das Compute-Budget des jeweiligen Modells berechnet und ändert sich mit der Größe. "Perfekt trainiert" heißt: innerhalb von ±30 % davon. Für Code, Schach oder andere Daten kann der echte Loss deutlich abweichen. Perplexity ist exp(Loss) pro Token und hängt vom Tokenizer ab.'},
+en:{app1:'Scaling ',app2:'Calculator',app_plain:'Scaling Calculator',
+ mode_cmp:'Compare 2 models',mode_one:'1 model',mode_plan:'Planner',swap:'Swap A ⇄ B',reset:'Reset',examples:'Examples',
+ model:'Model',winner:'Winner',optimum:'Optimum',params:'Parameters',tokens:'Tokens',epochs:'Epochs',
+ arch:'Compute from architecture',layers:'Layers',dmodel:'Width',vocab:'Vocab',apply:'Apply',
+ val_loss:'Validation loss',ppl:'Perplexity',tpp_axis:'Tokens per parameter, green = optimal range',
+ st_under:'Under-trained',st_perfect:'Perfectly trained',st_over:'Over-trained',
+ tpp_line:'{0} tokens/param, optimum ≈ {1}',eff_line:'{0} epochs, effective tokens: {1}',
+ time:'Time',cost:'Cost',lifetime:'Lifetime',
+ v_better:'Model {0} is better',v_tie:'Tie',v_diff:'Loss difference {0}',v_enter:'Please enter positive values',
+ chip_same:'Same compute',chip_cx:'Compute ×{0}',chip_c:'Compute {0} FLOPs',chip_opt:'Optimum ≈ {0} tok/param',chip_limit:'Limit {0}',chip_h:'{0} GPU h',
+ plan_title:'Budget planner',plan_hint:'Finds the best model for your budget or for a fixed size.',plan_given:'Given',amount:'Amount',
+ g_gpuh:'GPU hours',g_flops:'Compute (FLOPs)',g_params:'Parameters',g_tokens:'Tokens',
+ plan_best:'Best model: {0} parameters × {1} tokens',png_plan:'Optimum: {0} × {1}',
+ hw_title:'Hardware & assumptions',hw_tf:'Throughput (TFLOPs)',hw_mfu:'MFU (%)',hw_price:'Price (€/h)',hw_inf:'Inference tokens (B)',
+ hw_note:'Rough defaults, adjust them. MFU (how much of peak throughput you really get) is the biggest uncertainty, 30 to 50 % is typical. With inference tokens above 0, each model shows lifetime compute for training plus serving.',
+ chart_title:'Loss curve',tab_tokens:'Over tokens',
+ cd_tok:'How the loss changes when you train on more or fewer tokens. The dot is where you are.',
+ cd_iso:'Same compute, different model sizes. The star is the best size for this budget.',
+ ax_tok:'Effective training tokens',ax_par:'Parameters',ax_loss:'Val loss',
+ leg_floor:'dashed = limit at infinite tokens',leg_star:'star = optimum at this compute',
+ fc_title:'Forecast: more compute',fc_desc:'Best model (1 epoch) if you multiply the budget.',
+ th_x:'Compute',th_n:'Parameters',th_d:'Tokens',th_l:'Loss',th_gain:'Gain',
+ exp_title:'Export',exp_png:'As image (.png)',copy:'Copy JSON',copy_text:'Copy text',save_hist:'Save to history',
+ t_saved:'Saved: {0}',t_exported:'Exported: {0}',t_cancel:'Cancelled.',t_nosave:'Saving is not possible here. Use "Copy JSON".',
+ t_nodata:'Enter valid values first.',t_cj:'JSON copied.',t_ct:'Text copied.',t_blocked:'Copying was blocked.',t_hist:'Saved to history.',t_img:'Could not create the image.',
+ hist_title:'History',hist_empty:'Nothing saved yet.',hist_clear:'Clear',
+ sh_cmp:'Model {0} beats model {1}: loss {2} vs. {3} ({4} vs. {5}). Calculated with the Scaling Calculator by Convergent.',
+ sh_tie:'Tie: loss {0} ({1} vs. {2}). Calculated with the Scaling Calculator by Convergent.',
+ sh_one:'Model with {0}: estimated loss {1}, {2}. Calculated with the Scaling Calculator by Convergent.',
+ sh_plan:'Best model for {0} FLOPs: {1}, loss {2}. Calculated with the Scaling Calculator by Convergent.',
+ png_foot:'Estimate from the Chinchilla fit (Besiroglu et al.) · web text · Convergent',png_param:'parameters',png_tok:'tokens',
+ note:'Estimate from the Chinchilla fit (L = 1.82 + 482/N^0.348 + 2085/D^0.366, corrected constants by Besiroglu et al.). Valid for web text. Multiple epochs are converted to effective tokens following Muennighoff et al. The optimal tokens per parameter is computed for each model\'s own compute budget and changes with size. "Perfectly trained" means within ±30 % of it. For code, chess or other data the real loss can differ a lot. Perplexity is exp(loss) per token and depends on the tokenizer.'}
+};
+let lang=(()=>{try{const s=localStorage.getItem('sc_lang');if(s)return s}catch(e){}return (navigator.language||'de').toLowerCase().startsWith('de')?'de':'en'})();
+const t=(k,...a)=>{let s=(I18N[lang]&&I18N[lang][k])??I18N.de[k]??k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s};
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  document.title=t('app_plain')+' by Convergent';
+  $('langDe').setAttribute('aria-pressed',lang==='de');
+  $('langEn').setAttribute('aria-pressed',lang==='en');
+}
+
+/* ---------- math ---------- */
 const loss=(N,D)=>K.E+K.A/Math.pow(N,K.a)+K.B/Math.pow(D,K.b);
 const floorL=N=>K.E+K.A/Math.pow(N,K.a);
+function effTokens(D,E){E=Math.max(1,E||1);const U=D/E,R=E-1;return U+U*RSTAR*(1-Math.exp(-R/RSTAR))}
 const trim=v=>String(+v.toFixed(2));
 function hum(x){if(x>=1e12)return trim(x/1e12)+'T';if(x>=1e9)return trim(x/1e9)+'B';if(x>=1e6)return trim(x/1e6)+'M';if(x>=1e3)return trim(x/1e3)+'K';return trim(x)}
-// Compute-optimal tokens/param for the model's own compute budget (changes with model size)
-function optRatio(C){
-  let best={L:Infinity,N:1};
-  for(let e=Math.log(1e5);e<=Math.log(1e13);e+=0.004){
-    const N=Math.exp(e),L=loss(N,C/(6*N));
-    if(L<best.L)best={L,N};
+const sci=x=>x.toExponential(1);
+function fmtDur(h){if(h<1)return (h*60).toFixed(0)+' min';if(h<48)return h.toFixed(1)+' h';if(h<24*60)return (h/24).toFixed(1)+' d';return (h/24/365).toFixed(1)+' y'}
+function fmtMoney(x){if(x>=1e6)return (x/1e6).toFixed(2)+'M €';if(x>=1e3)return (x/1e3).toFixed(1)+'k €';return x.toFixed(x<10?2:0)+' €'}
+// compute-optimal point for a compute budget C (FLOPs), scanning model size
+function optimumFor(C){
+  let best={L:Infinity,N:1,D:1};
+  for(let e=11.51;e<=29.9;e+=0.004){
+    const N=Math.exp(e),D=C/(6*N),L=loss(N,D);
+    if(L<best.L)best={L,N,D};
   }
-  return C/(6*best.N)/best.N;
+  best.ratio=best.D/best.N;return best;
 }
-function status(N,D){
-  const r=D/N, o=optRatio(6*N*D), q=r/o;
-  let t,c;
-  if(q<0.7){t='Untertrainiert';c='warn'}
-  else if(q>1.3){t='Übertrainiert';c='bad'}
-  else{t='Perfekt trainiert';c='good'}
-  return {t,c,r,o};
+function planParams(N){ // tokens D for which N is compute-optimal
+  let b=null;
+  for(let i=0;i<=140;i++){const D=N*Math.pow(10,i/40),o=optimumFor(6*N*D),e=Math.abs(D/N-o.ratio);if(!b||e<b.e)b={e,D}}
+  return {N,D:b.D,L:loss(N,b.D)};
 }
+function planTokens(D){ // model size N that is compute-optimal for D tokens
+  let b=null;
+  for(let i=0;i<=140;i++){const N=D/Math.pow(10,i/40),o=optimumFor(6*N*D),e=Math.abs(D/N-o.ratio);if(!b||e<b.e)b={e,N}}
+  return {N:b.N,D,L:loss(b.N,D)};
+}
+function status(N,De,C){
+  const r=De/N,o=optimumFor(C).ratio,q=r/o;
+  return {c:q<0.7?'warn':(q>1.3?'bad':'good'),r,o};
+}
+const stLabel=c=>t(c==='warn'?'st_under':(c==='bad'?'st_over':'st_perfect'));
 const pos=x=>Math.min(1,Math.max(0,Math.log10(x)/2))*100;
+
+/* ---------- state ---------- */
+const DEF={nA:800,uNA:'1e6',dA:3.4,uDA:'1e9',eA:1,nB:400,uNB:'1e6',dB:6.8,uDB:'1e9',eB:1,tf:312,mfu:40,price:1.5,inf:0,pGiven:'gpuh',pVal:100,pUnit:'1e9'};
+let mode='cmp',chartTab='tok',last=null;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+function getState(){const s={};Object.keys(DEF).forEach(k=>{s[k]=$(k).value});return s}
+function buildPUnit(){
+  const g=$('pGiven').value,u=$('pUnit');
+  const opts=g==='params'?[['K','1e3'],['M','1e6'],['B','1e9'],['T','1e12']]:(g==='tokens'?[['M','1e6'],['B','1e9'],['T','1e12']]:[]);
+  const keep=u.value;
+  u.innerHTML=opts.map(o=>`<option value="${o[1]}">${o[0]}</option>`).join('');
+  if(opts.some(o=>o[1]===keep))u.value=keep;else if(opts.length)u.value='1e9';
+  u.style.display=opts.length?'':'none';
+}
+function setState(s,m){
+  if(s.pGiven){$('pGiven').value=s.pGiven;buildPUnit()}
+  Object.keys(s).forEach(k=>{if(k!=='pGiven'&&$(k)&&s[k]!==undefined&&s[k]!==null)$(k).value=s[k]});
+  setMode(m||mode);
+}
+function saveState(){ls('sc_state',JSON.stringify({s:getState(),m:mode}))}
+
+/* ---------- rendering ---------- */
 function countTo(el,to){
-  const from=+el.dataset.v||to; el.dataset.v=to;
+  const from=+el.dataset.v||to;el.dataset.v=to;
   if(reduce||from===to){el.textContent=to.toFixed(3);return}
   const t0=performance.now(),dur=380;
-  (function f(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=(from+(to-from)*e).toFixed(3);if(k<1)requestAnimationFrame(f)})(t0);
+  (function f(now){const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=(from+(to-from)*e).toFixed(3);if(k<1)requestAnimationFrame(f)})(t0);
 }
-function show(s,N,D,L){
-  const st=status(N,D);
+function hw(){
+  const tf=+$('tf').value,mfu=+$('mfu').value,price=+$('price').value,inf=(+$('inf').value||0)*1e9;
+  return {tf,mfu,price,inf,ok:tf>0&&mfu>0&&mfu<=100};
+}
+function hoursFor(C,h){return h.ok?C/(h.tf*1e12*h.mfu/100)/3600:null}
+function fillCard(s,m,h){
+  const C=6*m.N*m.D,L=loss(m.N,m.De),st=status(m.N,m.De,C);
   countTo($('l'+s),L);
-  const p=$('s'+s);p.textContent=st.t;p.className='pill '+st.c;
-  $('r'+s).textContent=`${st.r.toFixed(1)} Tokens/Param, Optimum ≈ ${st.o.toFixed(0)}`;
+  $('p'+s).textContent=t('ppl')+' '+Math.exp(L).toFixed(Math.exp(L)<100?2:1);
+  const p=$('s'+s);p.textContent=stLabel(st.c);p.className='pill '+st.c;
+  if(s==='A')$('dmA').textContent=hum(m.N)+' '+t('png_param')+' · '+hum(m.D)+' '+t('png_tok');
+  $('r'+s).textContent=t('tpp_line',st.r.toFixed(1),st.o.toFixed(0));
+  $('x'+s).textContent=m.E>1?t('eff_line',trim(m.E),hum(m.De)):'';
   const lo=pos(0.7*st.o),hi=pos(1.3*st.o);
   $('b'+s).style.left=lo+'%';$('b'+s).style.width=(hi-lo)+'%';
   $('m'+s).style.left=pos(st.r)+'%';
+  const chips=[],hrs=hoursFor(C,h);
+  if(hrs!==null){chips.push(t('time')+' '+fmtDur(hrs));if(h.price>0)chips.push(t('cost')+' '+fmtMoney(hrs*h.price))}
+  if(h.inf>0)chips.push(t('lifetime')+' '+sci(C+2*m.N*h.inf)+' FLOPs');
+  $('st'+s).innerHTML=chips.map(c=>'<span>'+c+'</span>').join('');
+  return {L,st,C,hrs};
+}
+const rec=(name,m,r,h)=>({name,parameters:m.N,tokens:m.D,epochs:m.E,effective_tokens:Math.round(m.De),compute_flops:r.C,val_loss_estimate:+r.L.toFixed(4),perplexity:+Math.exp(r.L).toFixed(3),tokens_per_param:+r.st.r.toFixed(2),optimal_tokens_per_param:+r.st.o.toFixed(2),status:stLabel(r.st.c),cls:r.st.c,train_hours:r.hrs===null?null:+r.hrs.toFixed(2),cost:(r.hrs===null||!(h.price>0))?null:+(r.hrs*h.price).toFixed(2)});
+const chips=a=>{$('vChips').innerHTML=a.map(x=>'<span>'+x+'</span>').join('')};
+
+function readModel(s){
+  const N=+$('n'+s).value*+$('uN'+s).value,D=+$('d'+s).value*+$('uD'+s).value,E=Math.max(1,+$('e'+s).value||1);
+  return {N,D,E,De:effTokens(D,E)};
+}
+function plannerModel(h){
+  const g=$('pGiven').value,v=+$('pVal').value,u=+($('pUnit').value||1);
+  if(!(v>0))return null;
+  let o;
+  if(g==='params')o=planParams(v*u);
+  else if(g==='tokens')o=planTokens(v*u);
+  else{
+    let C;
+    if(g==='gpuh'){if(!h.ok)return null;C=v*3600*h.tf*1e12*h.mfu/100}else C=v;
+    o=optimumFor(C);
+  }
+  return {N:o.N,D:o.D,E:1,De:o.D};
 }
 
-// Loss curve chart
+function run(){
+  const single=mode!=='cmp',h=hw();
+  document.body.dataset.mode=mode;
+  document.querySelector('.models').classList.toggle('single',single);
+  ['A','B'].forEach(s=>{const a=+$('aL'+s).value,d=+$('aD'+s).value,v=+$('aV'+s).value||0;$('aO'+s).textContent=(a>0&&d>0)?'≈ '+hum(12*a*d*d+v*d):'–'});
+  $('tA').textContent=mode==='plan'?t('optimum'):t('model')+' A';
+  $('bgA').textContent=mode==='plan'?'★':'A';
+  $('tB').textContent=t('model')+' B';
+  let models=[];
+  if(mode==='plan'){
+    const m=plannerModel(h);
+    if(!m){bad();return}
+    models=[{name:'Optimum',m}];
+  }else{
+    const A=readModel('A'),B=readModel('B');
+    if(!(A.N>0&&A.D>0)||(mode==='cmp'&&!(B.N>0&&B.D>0))){bad();return}
+    models=[{name:'A',m:A}];if(mode==='cmp')models.push({name:'B',m:B});
+  }
+  const R=models.map((x,i)=>fillCard(i?'B':'A',x.m,h));
+  $('cardA').classList.remove('win');$('cardB').classList.remove('win');
+  const recs=models.map((x,i)=>rec(x.name,x.m,R[i],h));
+  if(mode==='cmp'){
+    const d=Math.abs(R[0].L-R[1].L),w=d<0.0005?'tie':(R[0].L<R[1].L?'A':'B');
+    $('cardA').classList.toggle('win',w==='A');$('cardB').classList.toggle('win',w==='B');
+    $('vBig').textContent=w==='tie'?t('v_tie'):t('v_better',w);
+    $('vIco').textContent=w==='tie'?'=':w;
+    $('vSub').textContent=t('v_diff',d.toFixed(3));
+    const cr=Math.max(R[0].C,R[1].C)/Math.min(R[0].C,R[1].C);
+    chips([cr<1.02?t('chip_same'):t('chip_cx',cr.toFixed(2)),'A '+hum(models[0].m.N)+' / '+hum(models[0].m.D),'B '+hum(models[1].m.N)+' / '+hum(models[1].m.D)]);
+    last={mode:'compare',models:recs,winner:w,loss_difference:+d.toFixed(4)};
+  }else if(mode==='one'){
+    const st=R[0].st;
+    $('vBig').textContent=stLabel(st.c);$('vIco').textContent=st.c==='good'?'✓':'!';
+    $('vSub').textContent=`Loss ${R[0].L.toFixed(3)} · ${st.r.toFixed(1)} Tok/Param`;
+    chips([t('chip_c',sci(R[0].C)),t('chip_opt',st.o.toFixed(0)),t('chip_limit',floorL(models[0].m.N).toFixed(3))]);
+    last={mode:'single',models:recs,winner:null};
+  }else{
+    const m=models[0].m;
+    $('vBig').textContent=t('plan_best',hum(m.N),hum(m.D));$('vIco').textContent='★';
+    $('vSub').textContent=`Loss ${R[0].L.toFixed(3)} · PPL ${Math.exp(R[0].L).toFixed(1)}`;
+    const c=[t('chip_c',sci(R[0].C)),t('chip_opt',R[0].st.o.toFixed(0))];
+    if(R[0].hrs!==null)c.push(t('chip_h',R[0].hrs<10?R[0].hrs.toFixed(1):R[0].hrs.toFixed(0)));
+    chips(c);
+    last={mode:'plan',models:recs,winner:null};
+  }
+  last.hardware={tflops:h.tf,mfu_percent:h.mfu,price_per_hour:h.price,inference_tokens:h.inf};
+  drawChart(models.map((x,i)=>({name:x.name==='Optimum'?'A':x.name,N:x.m.N,D:x.m.D,De:x.m.De,L:R[i].L,C:R[i].C,star:mode==='plan'})));
+  drawForecast(R[0].C);
+  saveState();
+}
+function bad(){
+  $('vBig').textContent=t('v_enter');$('vSub').textContent='';$('vIco').textContent='!';chips([]);last=null;
+  $('chart').innerHTML='';$('legend').innerHTML='';$('fc').innerHTML='';
+}
+
+/* ---------- forecast ---------- */
+function drawForecast(C0){
+  const base=optimumFor(C0),rows=[1,2,4,10,100];
+  $('fc').innerHTML=rows.map(k=>{
+    const o=k===1?base:optimumFor(C0*k),gain=base.L-o.L;
+    return `<tr${k===1?' class="base"':''}><td>×${k} · ${sci(C0*k)}</td><td>${hum(o.N)}</td><td>${hum(o.D)}</td><td>${o.L.toFixed(3)}</td><td>${k===1?'–':'−'+gain.toFixed(3)}</td></tr>`;
+  }).join('');
+}
+
+/* ---------- chart ---------- */
 const CCOL={A:'#16a34a',B:'#0a3d22'};
-function drawChart(ms){
+function chartSVG(cfg){
   const W=640,H=360,m={l:58,r:18,t:18,b:48};
-  let lo=Math.log10(Math.min(...ms.map(x=>x.D)))-0.9, hi=Math.log10(Math.max(...ms.map(x=>x.D)))+0.9;
-  if(hi-lo<2.4){const c=(hi+lo)/2;lo=c-1.2;hi=c+1.2}
-  const xs=v=>m.l+(v-lo)/(hi-lo)*(W-m.l-m.r);
-  const ymin=Math.min(...ms.map(x=>floorL(x.N)))-0.08;
-  const ymax=Math.max(...ms.map(x=>x.L))+0.7;
-  const ys=v=>m.t+(ymax-v)/(ymax-ymin)*(H-m.t-m.b);
+  const xs=v=>m.l+(v-cfg.lo)/(cfg.hi-cfg.lo)*(W-m.l-m.r);
+  const ys=v=>m.t+(cfg.yhi-v)/(cfg.yhi-cfg.ylo)*(H-m.t-m.b);
   let g='<defs><clipPath id="cp"><rect x="'+m.l+'" y="'+m.t+'" width="'+(W-m.l-m.r)+'" height="'+(H-m.t-m.b)+'"/></clipPath></defs>';
-  const span=ymax-ymin, step=[0.1,0.2,0.25,0.5,1,2].find(s=>span/s<=6);
-  for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step){
-    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="#e1ebe4" stroke-width="1"/><text x="${m.l-8}" y="${ys(v)+4}" text-anchor="end" font-size="14" font-family="JetBrains Mono,monospace" fill="#5b6e63">${v.toFixed(step<0.5?2:1)}</text>`;
+  const span=cfg.yhi-cfg.ylo,step=[0.05,0.1,0.2,0.25,0.5,1,2].find(s=>span/s<=6);
+  for(let v=Math.ceil(cfg.ylo/step)*step;v<=cfg.yhi;v+=step){
+    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="#e1ebe4"/><text x="${m.l-8}" y="${ys(v)+4}" text-anchor="end" font-size="14" font-family="JetBrains Mono,monospace" fill="#5b6e63">${v.toFixed(step<0.5?2:1)}</text>`;
   }
-  for(let k=Math.ceil(lo);k<=hi;k++){
-    g+=`<line x1="${xs(k)}" x2="${xs(k)}" y1="${m.t}" y2="${H-m.b}" stroke="#eef4f0" stroke-width="1"/><text x="${xs(k)}" y="${H-m.b+20}" text-anchor="middle" font-size="14" font-family="JetBrains Mono,monospace" fill="#5b6e63">${hum(Math.pow(10,k))}</text>`;
+  for(let k=Math.ceil(cfg.lo);k<=cfg.hi;k++){
+    g+=`<line x1="${xs(k)}" x2="${xs(k)}" y1="${m.t}" y2="${H-m.b}" stroke="#eef4f0"/><text x="${xs(k)}" y="${H-m.b+20}" text-anchor="middle" font-size="14" font-family="JetBrains Mono,monospace" fill="#5b6e63">${hum(Math.pow(10,k))}</text>`;
   }
-  g+=`<text x="${(W+m.l)/2}" y="${H-4}" text-anchor="middle" font-size="14" font-weight="700" font-family="Manrope,sans-serif" fill="#5b6e63">Trainings-Tokens</text>`;
-  g+=`<text transform="translate(14 ${(H-m.b+m.t)/2}) rotate(-90)" text-anchor="middle" font-size="14" font-weight="700" font-family="Manrope,sans-serif" fill="#5b6e63">Val-Loss</text>`;
-  ms.forEach(x=>{
-    const col=CCOL[x.name];
-    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(floorL(x.N))}" y2="${ys(floorL(x.N))}" stroke="${col}" stroke-opacity=".45" stroke-dasharray="5 5"/>`;
+  g+=`<text x="${(W+m.l)/2}" y="${H-4}" text-anchor="middle" font-size="14" font-weight="700" font-family="Manrope,sans-serif" fill="#5b6e63">${cfg.xlab}</text>`;
+  g+=`<text transform="translate(14 ${(H-m.b+m.t)/2}) rotate(-90)" text-anchor="middle" font-size="14" font-weight="700" font-family="Manrope,sans-serif" fill="#5b6e63">${t('ax_loss')}</text>`;
+  (cfg.floors||[]).forEach(f=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(f.y)}" y2="${ys(f.y)}" stroke="${f.col}" stroke-opacity=".45" stroke-dasharray="5 5"/>`});
+  cfg.curves.forEach(c=>{
     let d='';
-    for(let i=0;i<=120;i++){const lg=lo+(hi-lo)*i/120;d+=(i?'L':'M')+xs(lg).toFixed(1)+' '+ys(loss(x.N,Math.pow(10,lg))).toFixed(1)}
-    g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" clip-path="url(#cp)"/>`;
+    for(let i=0;i<=140;i++){const lg=cfg.lo+(cfg.hi-cfg.lo)*i/140;d+=(i?'L':'M')+xs(lg).toFixed(1)+' '+ys(c.f(lg)).toFixed(1)}
+    g+=`<path d="${d}" fill="none" stroke="${c.col}" stroke-width="3" stroke-linecap="round" clip-path="url(#cp)"/>`;
   });
-  ms.forEach(x=>{
-    const col=CCOL[x.name],cx=xs(Math.log10(x.D)),cy=ys(x.L);
-    g+=`<line x1="${cx}" x2="${cx}" y1="${cy}" y2="${H-m.b}" stroke="${col}" stroke-opacity=".35" stroke-dasharray="3 4"/><circle cx="${cx}" cy="${cy}" r="8" fill="#fff" stroke="${col}" stroke-width="3.5"/><text x="${cx}" y="${cy-14}" text-anchor="middle" font-size="16" font-weight="800" font-family="JetBrains Mono,monospace" fill="${col}">${x.name}</text>`;
+  cfg.points.forEach(p=>{
+    const cx=xs(p.lx),cy=ys(p.y);
+    g+=`<line x1="${cx}" x2="${cx}" y1="${cy}" y2="${H-m.b}" stroke="${p.col}" stroke-opacity=".35" stroke-dasharray="3 4"/>`;
+    if(p.star)g+=`<circle cx="${cx}" cy="${cy}" r="10" fill="${p.col}" stroke="#fff" stroke-width="3"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" fill="#fff">★</text>`;
+    else g+=`<circle cx="${cx}" cy="${cy}" r="8" fill="#fff" stroke="${p.col}" stroke-width="3.5"/><text x="${cx}" y="${cy-14}" text-anchor="middle" font-size="16" font-weight="800" font-family="JetBrains Mono,monospace" fill="${p.col}">${p.label}</text>`;
   });
   $('chart').innerHTML=g;
-  $('legend').innerHTML=ms.map(x=>`<span><i style="border-color:${CCOL[x.name]}"></i>Modell ${x.name} (${hum(x.N)})</span>`).join('')+'<span>gestrichelt = Grenze bei unendlich Tokens</span>';
+}
+function drawChart(ms){
+  $('tabTok').setAttribute('aria-pressed',chartTab==='tok');$('tabIso').setAttribute('aria-pressed',chartTab==='iso');
+  $('chartDesc').textContent=t(chartTab==='tok'?'cd_tok':'cd_iso');
+  if(chartTab==='tok'){
+    let lo=Math.log10(Math.min(...ms.map(x=>x.De)))-0.9,hi=Math.log10(Math.max(...ms.map(x=>x.De)))+0.9;
+    if(hi-lo<2.4){const c=(hi+lo)/2;lo=c-1.2;hi=c+1.2}
+    chartSVG({lo,hi,xlab:t('ax_tok'),ylo:Math.min(...ms.map(x=>floorL(x.N)))-0.08,yhi:Math.max(...ms.map(x=>x.L))+0.7,
+      floors:ms.map(x=>({col:CCOL[x.name],y:floorL(x.N)})),
+      curves:ms.map(x=>({col:CCOL[x.name],f:lg=>loss(x.N,Math.pow(10,lg))})),
+      points:ms.map(x=>({col:CCOL[x.name],lx:Math.log10(x.De),y:x.L,label:x.name,star:x.star}))});
+    $('legend').innerHTML=ms.map(x=>`<span><i style="border-color:${CCOL[x.name]}"></i>${t('model')} ${x.name} (${hum(x.N)})</span>`).join('')+'<span>'+t('leg_floor')+'</span>';
+  }else{
+    const opts=ms.map(x=>optimumFor(x.C));
+    let lo=1e99,hi=-1e99;
+    ms.forEach((x,i)=>{lo=Math.min(lo,Math.log10(x.N),Math.log10(opts[i].N));hi=Math.max(hi,Math.log10(x.N),Math.log10(opts[i].N))});
+    lo-=1.2;hi+=1.2;
+    const isoL=(x,lg)=>loss(Math.pow(10,lg),x.C/(6*Math.pow(10,lg)));
+    const ylo=Math.min(...opts.map(o=>o.L))-0.05;
+    const pts=[];
+    ms.forEach((x,i)=>{
+      pts.push({col:CCOL[x.name],lx:Math.log10(opts[i].N),y:opts[i].L,star:true});
+      if(!x.star)pts.push({col:CCOL[x.name],lx:Math.log10(x.N),y:isoL(x,Math.log10(x.N)),label:x.name});
+    });
+    const ymaxPts=Math.max(...pts.map(p=>p.y));
+    chartSVG({lo,hi,xlab:t('ax_par'),ylo,yhi:ylo+Math.max(0.5,(ymaxPts-ylo)*2.2+0.1),
+      curves:ms.map(x=>({col:CCOL[x.name],f:lg=>isoL(x,lg)})),points:pts});
+    $('legend').innerHTML=ms.map(x=>`<span><i style="border-color:${CCOL[x.name]}"></i>${t('model')} ${x.name} (${sci(x.C)} FLOPs)</span>`).join('')+'<span>'+t('leg_star')+'</span>';
+  }
 }
 
-let mode='cmp', last=null;
-const rec=(N,D,L,st)=>({parameters:N,tokens:D,compute_flops:6*N*D,val_loss_estimate:+L.toFixed(4),tokens_per_param:+st.r.toFixed(2),optimal_tokens_per_param:+st.o.toFixed(2),status:st.t});
-const chips=a=>$('vChips').innerHTML=a.map(t=>'<span>'+t+'</span>').join('');
-function run(){
-  const single=mode==='one';
-  document.querySelector('.models').classList.toggle('single',single);
-  const NA=+$('nA').value*+$('uNA').value,DA=+$('dA').value*+$('uDA').value,NB=+$('nB').value*+$('uNB').value,DB=+$('dB').value*+$('uDB').value;
-  const okA=NA>0&&DA>0, okB=NB>0&&DB>0;
-  if(!okA||(!single&&!okB)){$('vBig').textContent='Bitte positive Werte eintragen';$('vSub').textContent='';$('vIco').textContent='!';chips([]);last=null;return}
-  const LA=loss(NA,DA), stA=status(NA,DA);
-  show('A',NA,DA,LA);
-  if(single){
-    $('cardA').classList.remove('win');$('cardB').classList.remove('win');
-    $('vBig').textContent=stA.t;
-    $('vIco').textContent=stA.c==='good'?'✓':'!';
-    $('vSub').textContent=`Loss ${LA.toFixed(3)} · ${stA.r.toFixed(1)} Tokens/Param`;
-    chips(['Compute '+(6*NA*DA).toExponential(1)+' FLOPs','Optimum ≈ '+stA.o.toFixed(0)+' Tok/Param','Limit '+floorL(NA).toFixed(3)]);
-    last={mode:'single',models:[{name:'A',...rec(NA,DA,LA,stA)}],winner:null};
-    drawChart([{name:'A',N:NA,D:DA,L:LA}]);
-    return;
-  }
-  const LB=loss(NB,DB), stB=status(NB,DB);
-  show('B',NB,DB,LB);
-  const d=Math.abs(LA-LB), w=d<0.0005?'tie':(LA<LB?'A':'B');
-  $('cardA').classList.toggle('win',w==='A');
-  $('cardB').classList.toggle('win',w==='B');
-  $('vBig').textContent=w==='tie'?'Gleichstand':'Modell '+w+' ist besser';
-  $('vIco').textContent=w==='tie'?'=':w;
-  $('vSub').textContent=`Loss-Differenz ${d.toFixed(3)}`;
-  const cA=6*NA*DA,cB=6*NB*DB,cr=Math.max(cA,cB)/Math.min(cA,cB);
-  chips([cr<1.02?'Gleicher Compute':'Compute ×'+cr.toFixed(2),'A '+hum(NA)+' / '+hum(DA)+' Tok','B '+hum(NB)+' / '+hum(DB)+' Tok']);
-  last={mode:'compare',models:[{name:'A',...rec(NA,DA,LA,stA)},{name:'B',...rec(NB,DB,LB,stB)}],winner:w,loss_difference:+d.toFixed(4)};
-  drawChart([{name:'A',N:NA,D:DA,L:LA},{name:'B',N:NB,D:DB,L:LB}]);
-}
+/* ---------- mode, presets, tools ---------- */
 function setMode(m){
   mode=m;
-  $('modeCmp').setAttribute('aria-pressed',m==='cmp');
-  $('modeOne').setAttribute('aria-pressed',m==='one');
+  $('modeCmp').setAttribute('aria-pressed',m==='cmp');$('modeOne').setAttribute('aria-pressed',m==='one');$('modePlan').setAttribute('aria-pressed',m==='plan');
   run();
 }
 $('modeCmp').addEventListener('click',()=>setMode('cmp'));
 $('modeOne').addEventListener('click',()=>setMode('one'));
-document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',run));
-
-// Presets: [params, unit, tokens, unit]
+$('modePlan').addEventListener('click',()=>setMode('plan'));
+$('tabTok').addEventListener('click',()=>{chartTab='tok';run()});
+$('tabIso').addEventListener('click',()=>{chartTab='iso';run()});
+$('langDe').addEventListener('click',()=>{lang='de';ls('sc_lang',lang);applyLang();run();renderHist()});
+$('langEn').addEventListener('click',()=>{lang='en';ls('sc_lang',lang);applyLang();run();renderHist()});
+$('pGiven').addEventListener('change',()=>{buildPUnit();run()});
+document.querySelectorAll('input,select').forEach(i=>{if(i.id!=='pGiven')i.addEventListener('input',run)});
 const PRE={
   mine:{m:'cmp',A:[800,'1e6',3.4,'1e9'],B:[400,'1e6',6.8,'1e9']},
   chin:{m:'cmp',A:[70,'1e9',1.4,'1e12'],B:[280,'1e9',300,'1e9']},
-  llama:{m:'one',A:[8,'1e9',15,'1e12']}
+  llama:{m:'one',A:[8,'1e9',15,'1e12']},
+  small:{m:'one',A:[30,'1e6',1,'1e9']}
 };
-function fill(s,v){$('n'+s).value=v[0];$('uN'+s).value=v[1];$('d'+s).value=v[2];$('uD'+s).value=v[3]}
-document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
-  const p=PRE[b.dataset.preset];fill('A',p.A);if(p.B)fill('B',p.B);setMode(p.m);
+function fill(s,v){$('n'+s).value=v[0];$('uN'+s).value=v[1];$('d'+s).value=v[2];$('uD'+s).value=v[3];$('e'+s).value=1}
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{const p=PRE[b.dataset.preset];fill('A',p.A);if(p.B)fill('B',p.B);setMode(p.m)}));
+document.querySelectorAll('[data-tf]').forEach(b=>b.addEventListener('click',()=>{$('tf').value=b.dataset.tf;run()}));
+$('swapBtn').addEventListener('click',()=>{['n','uN','d','uD','e'].forEach(p=>{const a=$(p+'A'),b=$(p+'B'),v=a.value;a.value=b.value;b.value=v});run()});
+$('resetBtn').addEventListener('click',()=>{setState(DEF,'cmp')});
+document.querySelectorAll('[data-arch]').forEach(b=>b.addEventListener('click',()=>{
+  const s=b.dataset.arch,a=+$('aL'+s).value,d=+$('aD'+s).value,v=+$('aV'+s).value||0,N=12*a*d*d+v*d;
+  if(!(N>0))return;
+  const u=N>=1e12?'1e12':(N>=1e9?'1e9':(N>=1e6?'1e6':'1e3'));
+  $('uN'+s).value=u;$('n'+s).value=+(N/+u).toFixed(3);run();
 }));
 
-// Export
-const COLS=['model','parameters','tokens','compute_flops','val_loss_estimate','tokens_per_param','optimal_tokens_per_param','status'];
+/* ---------- export ---------- */
+const COLS=['model','parameters','tokens','epochs','effective_tokens','compute_flops','val_loss_estimate','perplexity','tokens_per_param','optimal_tokens_per_param','status','train_hours','cost'];
+const dimsOf=m=>hum(m.parameters)+'/'+hum(m.tokens);
 function build(ext){
   const base='scaling-calculator';
   if(ext==='json')return {name:base+'.json',data:JSON.stringify({generated_by:'Scaling-Rechner by Convergent',formula:'L = E + A/N^a + B/D^b',constants:K,...last},null,2)};
   if(ext==='csv'){
-    const rows=last.models.map(m=>COLS.map(c=>c==='model'?m.name:m[c]).join(','));
+    const rows=last.models.map(m=>COLS.map(c=>c==='model'?m.name:(m[c]===null?'':m[c])).join(','));
     return {name:base+'.csv',data:[COLS.join(','),...rows].join('\n')+'\n'};
   }
-  const head='| Modell | Parameter | Tokens | Compute (FLOPs) | Val-Loss | Tokens/Param | Optimum | Status |\n|---|---|---|---|---|---|---|---|';
-  const rows=last.models.map(m=>`| ${m.name} | ${m.parameters.toExponential(2)} | ${m.tokens.toExponential(2)} | ${m.compute_flops.toExponential(2)} | ${m.val_loss_estimate} | ${m.tokens_per_param} | ${m.optimal_tokens_per_param} | ${m.status} |`);
-  const win=last.winner&&last.winner!=='tie'?`\n\n**Besser: Modell ${last.winner}** (Loss-Differenz ${last.loss_difference})`:(last.winner==='tie'?'\n\n**Gleichstand**':'');
-  return {name:base+'.md',data:`# Scaling-Rechner by Convergent\n\n${head}\n${rows.join('\n')}${win}\n`};
+  const head='| Model | Parameters | Tokens | Epochs | Compute (FLOPs) | Val loss | PPL | Tokens/Param | Optimum | Status |\n|---|---|---|---|---|---|---|---|---|---|';
+  const rows=last.models.map(m=>`| ${m.name} | ${m.parameters.toExponential(2)} | ${m.tokens.toExponential(2)} | ${m.epochs} | ${m.compute_flops.toExponential(2)} | ${m.val_loss_estimate} | ${m.perplexity} | ${m.tokens_per_param} | ${m.optimal_tokens_per_param} | ${m.status} |`);
+  const win=last.winner&&last.winner!=='tie'?`\n\n**${t('v_better',last.winner)}** (${t('v_diff',last.loss_difference)})`:(last.winner==='tie'?'\n\n**'+t('v_tie')+'**':'');
+  return {name:base+'.md',data:`# ${t('app_plain')} by Convergent\n\n${head}\n${rows.join('\n')}${win}\n`};
+}
+function shareText(){
+  const M=last.models;
+  if(last.mode==='compare'){
+    if(last.winner==='tie')return t('sh_tie',M[0].val_loss_estimate.toFixed(3),dimsOf(M[0]),dimsOf(M[1]));
+    const w=last.winner==='A'?0:1,o=1-w;
+    return t('sh_cmp',last.winner,last.winner==='A'?'B':'A',M[w].val_loss_estimate.toFixed(3),M[o].val_loss_estimate.toFixed(3),dimsOf(M[w]),dimsOf(M[o]));
+  }
+  if(last.mode==='single')return t('sh_one',dimsOf(M[0]),M[0].val_loss_estimate.toFixed(3),M[0].status);
+  return t('sh_plan',sci(M[0].compute_flops),dimsOf(M[0]),M[0].val_loss_estimate.toFixed(3));
 }
 
-// PNG share image, drawn on a canvas
+/* PNG share image, drawn on a canvas */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 async function drawImage(){
   try{await Promise.all([document.fonts.load('800 40px Manrope'),document.fonts.load('700 40px "JetBrains Mono"')])}catch(e){}
@@ -370,73 +741,97 @@ async function drawImage(){
   const c=cv.getContext('2d');c.scale(S,S);
   const F='Manrope,system-ui,sans-serif',M='"JetBrains Mono",ui-monospace,monospace';
   c.fillStyle='#fff';c.fillRect(0,0,W,H);
-  // header band
   let gr=c.createLinearGradient(0,0,W,170);gr.addColorStop(0,'#0f7a36');gr.addColorStop(.6,'#16a34a');gr.addColorStop(1,'#22c55e');
   c.fillStyle=gr;c.fillRect(0,0,W,170);
   c.fillStyle='rgba(255,255,255,.16)';for(let x=10;x<W;x+=22)for(let y=10;y<170;y+=22){c.beginPath();c.arc(x,y,1.3,0,7);c.fill()}
   c.fillStyle='#fff';c.textBaseline='alphabetic';
-  c.font='800 46px '+F;c.fillText('Scaling-Rechner',60,82);
+  c.font='800 46px '+F;c.fillText(t('app_plain'),60,82);
   c.font='700 20px '+F;c.globalAlpha=.9;c.fillText('by Convergent',62,114);c.globalAlpha=1;
-  const w=last.winner;
-  const big=last.mode==='single'?last.models[0].status:(w==='tie'?'Gleichstand':'Modell '+w+' ist besser');
-  c.textAlign='right';c.font='800 40px '+F;c.fillText(big,W-60,82);
+  const w=last.winner,Ms=last.models;
+  const big=last.mode==='single'?Ms[0].status:(last.mode==='plan'?t('png_plan',hum(Ms[0].parameters),hum(Ms[0].tokens)):(w==='tie'?t('v_tie'):t('v_better',w)));
+  c.textAlign='right';c.font='800 38px '+F;c.fillText(big,W-60,82);
   c.font='600 20px '+M;c.globalAlpha=.92;
-  c.fillText(last.mode==='single'?'Loss '+last.models[0].val_loss_estimate.toFixed(3):'Loss-Differenz '+last.loss_difference.toFixed(3),W-60,116);c.globalAlpha=1;c.textAlign='left';
-  // cards
-  const n=last.models.length,cw=n===1?520:540,gap=40,total=n*cw+(n-1)*gap,x0=(W-total)/2,y0=204,ch=410;
+  c.fillText(last.mode==='compare'?t('v_diff',last.loss_difference.toFixed(3)):'Loss '+Ms[0].val_loss_estimate.toFixed(3),W-60,116);c.globalAlpha=1;c.textAlign='left';
+  const n=Ms.length,cw=n===1?520:540,gap=40,total=n*cw+(n-1)*gap,x0=(W-total)/2,y0=204,ch=410;
   const COL={good:['#dcf5e5','#0f7a36'],warn:['#fef3c7','#b45309'],bad:['#fee2e2','#b91c1c']};
-  last.models.forEach((m,i)=>{
-    const x=x0+i*(cw+gap),win=w===m.name;
+  Ms.forEach((m,i)=>{
+    const x=x0+i*(cw+gap),win=w===m.name,plan=m.name==='Optimum';
     c.save();c.shadowColor='rgba(13,27,19,.14)';c.shadowBlur=30;c.shadowOffsetY=12;rr(c,x,y0,cw,ch,26);c.fillStyle='#fff';c.fill();c.restore();
     rr(c,x,y0,cw,ch,26);c.lineWidth=win?4:2;c.strokeStyle=win?'#16a34a':'#e1ebe4';c.stroke();
-    rr(c,x+28,y0+26,40,40,13);c.fillStyle=win?'#16a34a':'#0d1b13';c.fill();
-    c.fillStyle='#fff';c.font='700 20px '+M;c.textAlign='center';c.fillText(m.name,x+48,y0+54);c.textAlign='left';
-    c.fillStyle='#0d1b13';c.font='800 24px '+F;c.fillText('Modell '+m.name,x+82,y0+54);
-    if(win){const t='Gewinner';c.font='800 16px '+F;const tw=c.measureText(t).width+28;rr(c,x+cw-28-tw,y0+30,tw,32,16);c.fillStyle='#dcf5e5';c.fill();c.fillStyle='#0f7a36';c.fillText(t,x+cw-28-tw+14,y0+52)}
-    c.fillStyle='#5b6e63';c.font='600 20px '+M;c.fillText(hum(m.parameters)+' Parameter · '+hum(m.tokens)+' Tokens',x+28,y0+100);
-    c.font='700 15px '+F;c.fillText('VALIDIERUNGSLOSS',x+28,y0+146);
+    rr(c,x+28,y0+26,40,40,13);c.fillStyle=(win||plan)?'#16a34a':'#0d1b13';c.fill();
+    c.fillStyle='#fff';c.font='700 20px '+M;c.textAlign='center';c.fillText(plan?'★':m.name,x+48,y0+54);c.textAlign='left';
+    c.fillStyle='#0d1b13';c.font='800 24px '+F;c.fillText(plan?t('optimum'):t('model')+' '+m.name,x+82,y0+54);
+    if(win){const tx=t('winner');c.font='800 16px '+F;const tw=c.measureText(tx).width+28;rr(c,x+cw-28-tw,y0+30,tw,32,16);c.fillStyle='#dcf5e5';c.fill();c.fillStyle='#0f7a36';c.fillText(tx,x+cw-28-tw+14,y0+52)}
+    c.fillStyle='#5b6e63';c.font='600 19px '+M;c.fillText(hum(m.parameters)+' '+t('png_param')+' · '+hum(m.tokens)+' '+t('png_tok'),x+28,y0+100);
+    c.font='700 15px '+F;c.fillText(t('val_loss').toUpperCase(),x+28,y0+146);
     c.fillStyle='#0d1b13';c.font='700 78px '+M;c.fillText(m.val_loss_estimate.toFixed(3),x+26,y0+222);
-    const cls=m.status==='Untertrainiert'?'warn':(m.status==='Übertrainiert'?'bad':'good'),[pb,pc]=COL[cls];
+    const [pb,pc]=COL[m.cls];
     c.font='800 20px '+F;const pw=c.measureText(m.status).width+36;rr(c,x+28,y0+248,pw,40,20);c.fillStyle=pb;c.fill();c.fillStyle=pc;c.fillText(m.status,x+46,y0+275);
-    // gauge
+    c.fillStyle='#5b6e63';c.font='600 17px '+M;c.fillText('PPL '+m.perplexity.toFixed(m.perplexity<100?2:1),x+28+pw+18,y0+274);
     const gx=x+28,gw=cw-56,gy=y0+318,P=v=>gx+Math.min(1,Math.max(0,Math.log10(v)/2))*gw;
     rr(c,gx,gy,gw,14,7);c.fillStyle='#f4faf6';c.fill();c.lineWidth=1.5;c.strokeStyle='#e1ebe4';c.stroke();
     const bl=P(0.7*m.optimal_tokens_per_param),bh=P(1.3*m.optimal_tokens_per_param);
     rr(c,bl,gy-1,Math.max(8,bh-bl),16,8);c.fillStyle='#9fe3b8';c.fill();
     const mx=P(m.tokens_per_param);rr(c,mx-4,gy-6,8,26,4);c.fillStyle='#0d1b13';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();
     c.fillStyle='#5b6e63';c.font='600 14px '+M;c.fillText('1',gx,gy+40);c.textAlign='center';c.fillText('10',gx+gw/2,gy+40);c.textAlign='right';c.fillText('100',gx+gw,gy+40);c.textAlign='left';
-    c.font='600 17px '+M;c.fillText(m.tokens_per_param.toFixed(1)+' Tokens/Param · Optimum ≈ '+m.optimal_tokens_per_param.toFixed(0),x+28,y0+ch-20);
+    c.font='600 17px '+M;c.fillText(t('tpp_line',m.tokens_per_param.toFixed(1),m.optimal_tokens_per_param.toFixed(0)),x+28,y0+ch-20);
   });
   c.fillStyle='#8a9a90';c.font='600 15px '+F;c.textAlign='center';
-  c.fillText('Schätzung nach Chinchilla-Fit (Besiroglu et al.) · Web-Text, ca. 1 Epoche · Convergent',W/2,H-26);
+  c.fillText(t('png_foot'),W/2,H-26);
   return new Promise(res=>cv.toBlob(res,'image/png'));
 }
 
 let dl=null;
 try{if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}}catch(e){}
-function say(t){$('toast').textContent=t}
+function say(x){$('toast').textContent=x}
 async function exportFile(ext){
-  if(!last){say('Erst gültige Werte eintragen.');return}
+  if(!last){say(t('t_nodata'));return}
   let name,data;
-  if(ext==='png'){const b=await drawImage();if(!b){say('Bild konnte nicht erstellt werden.');return}name='scaling-calculator.png';data=b}
+  if(ext==='png'){const b=await drawImage();if(!b){say(t('t_img'));return}name='scaling-calculator.png';data=b}
   else{({name,data}=build(ext))}
   if(dl){
-    try{await dl.save({filename:name,data});say('Gespeichert: '+name)}
-    catch(e){say(e&&e.code==='declined'?'Abgebrochen.':'Speichern geht hier nicht. Nimm "Kopieren".')}
+    try{await dl.save({filename:name,data});say(t('t_saved',name))}
+    catch(e){say(e&&e.code==='declined'?t('t_cancel'):t('t_nosave'))}
     return;
   }
   const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'text/plain'}));
   const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  say('Exportiert: '+name);
+  say(t('t_exported',name));
 }
 document.querySelectorAll('[data-ext]').forEach(b=>b.addEventListener('click',()=>exportFile(b.dataset.ext)));
-$('copyBtn').addEventListener('click',async()=>{
-  if(!last){say('Erst gültige Werte eintragen.');return}
-  try{await navigator.clipboard.writeText(build('json').data);say('JSON kopiert.')}
-  catch(e){say('Kopieren wurde blockiert.')}
+async function copy(txt,okKey){
+  if(!last){say(t('t_nodata'));return}
+  try{await navigator.clipboard.writeText(txt());say(t(okKey))}catch(e){say(t('t_blocked'))}
+}
+$('copyBtn').addEventListener('click',()=>copy(()=>build('json').data,'t_cj'));
+$('shareBtn').addEventListener('click',()=>copy(shareText,'t_ct'));
+
+/* ---------- history ---------- */
+function loadHist(){try{return JSON.parse(ls('sc_hist')||'[]')}catch(e){return[]}}
+function renderHist(){
+  const box=$('hist'),H=loadHist();box.innerHTML='';
+  if(!H.length){const d=document.createElement('div');d.className='empty';d.textContent=t('hist_empty');box.appendChild(d);return}
+  H.forEach(e=>{
+    const b=document.createElement('button');b.type='button';b.textContent=e.label;
+    b.addEventListener('click',()=>setState(e.s,e.m));box.appendChild(b);
+  });
+}
+$('saveBtn').addEventListener('click',()=>{
+  if(!last){say(t('t_nodata'));return}
+  const M=last.models;
+  const label=(last.mode==='compare'?'A '+dimsOf(M[0])+' vs B '+dimsOf(M[1])+' → '+(last.winner==='tie'?'=':last.winner):(last.mode==='plan'?'★ ':'')+dimsOf(M[0])+' · '+M[0].val_loss_estimate.toFixed(3));
+  const H=loadHist();H.unshift({label,s:getState(),m:mode});ls('sc_hist',JSON.stringify(H.slice(0,8)));
+  renderHist();say(t('t_hist'));
 });
-run();
+$('histClear').addEventListener('click',()=>{ls('sc_hist','[]');renderHist()});
+
+/* ---------- boot ---------- */
+applyLang();
+buildPUnit();
+try{const sv=JSON.parse(ls('sc_state')||'null');if(sv&&sv.s){if(sv.s.pGiven){$('pGiven').value=sv.s.pGiven;buildPUnit()}Object.keys(sv.s).forEach(k=>{if(k!=='pGiven'&&$(k)&&sv.s[k]!=null)$(k).value=sv.s[k]});mode=sv.m||'cmp'}}catch(e){}
+renderHist();
+setMode(mode);
 </script>
 </body>
 </html>

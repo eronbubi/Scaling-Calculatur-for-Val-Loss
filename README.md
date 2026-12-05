@@ -22,11 +22,20 @@
 | 🧮 **Val loss estimate** | Predicts the validation loss of a model from its size and training tokens |
 | 🏆 **Winner** | Shows which of the two models ends up better and by how much |
 | 🎯 **Training status** | Tells you if a model is **under-trained**, **perfectly trained** or **over-trained** |
-| 🔀 **Two modes** | Compare two models, or check a single one |
+| 🔀 **Three modes** | Compare two models, check a single one, or plan from a budget |
+| 🧭 **Budget planner** | Give GPU hours, FLOPs, a model size or a token count and get the best matching model |
+| 🔁 **Epochs** | Repeated data is converted to effective tokens (Muennighoff et al.) |
+| ⏱️ **Time and cost** | GPU hours and money from your TFLOPs, MFU and price, with presets for common GPUs |
+| 🧱 **Architecture helper** | Layers, width and vocab size to parameter count, one click to apply |
+| 📈 **Two charts** | Loss over tokens, and IsoFLOP curves with the optimum marked |
+| 🔮 **Forecast** | Best model and loss at ×2, ×4, ×10 and ×100 compute |
+| 🌡️ **Perplexity** | Shown next to every loss |
+| 🧮 **Lifetime compute** | Optional inference tokens add serving cost to the total |
 | 🖼️ **Image export** | Download the result as a shareable `.png` card |
-| 📈 **Loss curve** | See how the loss changes with more or fewer tokens, with your models marked |
-| 🎛️ **Presets** | One click for 800M vs. 400M, Chinchilla vs. Gopher, Llama 3 8B |
-| 💾 **File export** | Save the result as `.json`, `.csv` or `.md`, or copy it |
+| 💾 **File export** | `.json`, `.csv`, `.md`, or copy the JSON or a ready-to-post text |
+| 🕘 **History** | Save comparisons and restore them with one click, inputs persist between visits |
+| 🌍 **DE / EN** | Switch the whole UI between German and English |
+| 🎛️ **Presets** | 800M vs. 400M, Chinchilla vs. Gopher, Llama 3 8B, 30M × 1B |
 | 🔢 **Flexible units** | Pick `K`, `M`, `B` or `T` for every input, no manual conversion |
 | ⚡ **Live** | Results update while you type |
 | 📦 **Zero dependencies** | One `index.html`. Open it and go |
