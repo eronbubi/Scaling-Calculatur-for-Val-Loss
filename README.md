@@ -23,7 +23,10 @@
 | 🏆 **Winner** | Shows which of the two models ends up better and by how much |
 | 🎯 **Training status** | Tells you if a model is **under-trained**, **perfectly trained** or **over-trained** |
 | 🔀 **Two modes** | Compare two models, or check a single one |
-| 💾 **Export** | Save the result as `.json`, `.csv` or `.md`, or copy it |
+| 🖼️ **Image export** | Download the result as a shareable `.png` card |
+| 📈 **Loss curve** | See how the loss changes with more or fewer tokens, with your models marked |
+| 🎛️ **Presets** | One click for 800M vs. 400M, Chinchilla vs. Gopher, Llama 3 8B |
+| 💾 **File export** | Save the result as `.json`, `.csv` or `.md`, or copy it |
 | 🔢 **Flexible units** | Pick `K`, `M`, `B` or `T` for every input, no manual conversion |
 | ⚡ **Live** | Results update while you type |
 | 📦 **Zero dependencies** | One `index.html`. Open it and go |
